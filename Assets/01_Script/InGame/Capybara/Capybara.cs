@@ -16,6 +16,11 @@ public class Capybara : MonoBehaviour
     public void Hit(double damage)
     {
         Debug.Log($"Capybara hit! Damage {damage}");
-        GameManager.Instance?.EarnGold(damage);
+
+        // GameManager가 있으면 대미지만큼 골드를 얻는다
+        GameManager gameManager = GameManager.Instance;
+        if (gameManager == null) return;
+
+        gameManager.EarnGold(damage);
     }
 }
