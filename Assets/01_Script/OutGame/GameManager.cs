@@ -25,7 +25,7 @@ public class GameManager : SingletonBehaviour<GameManager>
     public void EarnGem(double gem)
     {
         if (gem <= 0) return;
-        _gem += gem; ;
+        _gem += gem;
     }
 
     // 골드를 쓰고, 모자라서 쓰지 못하면 false를 돌려준다
