@@ -102,3 +102,4 @@ Unity에서 추가로 지키는 것:
 - Husky.Net 0.9.1이 로컬 dotnet 도구로 등록되어 있다 (`dotnet-tools.json`). Git 훅은 `.husky/`에 있다.
   - `pre-commit`: `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 실행한다. `Assets/01_Script/`의 C# 파일이 `.editorconfig` 규칙(들여쓰기·중괄호·이름)을 어기면 커밋이 막힌다.
   - `commit-msg`: 커밋 메시지는 `type: 설명` 또는 `type(범위): 설명` 형식이어야 한다. type은 `asset`, `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test` 중 하나다.
+- 커밋 메시지와 PR 설명에 `Co-Authored-By: Claude …` 같은 Claude 협력 표시를 넣지 않는다.
