@@ -16,5 +16,6 @@ public class Capybara : MonoBehaviour
     public void Hit(double damage)
     {
         Debug.Log($"Capybara hit! Damage {damage}");
+        GameManager.Instance?.EarnGold(damage);
     }
 }
