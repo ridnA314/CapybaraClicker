@@ -124,6 +124,7 @@ GameObject:
   m_Component:
   - component: {fileID: 182053324984472237}
   - component: {fileID: 6029854619552698038}
+  - component: {fileID: -3811124619599664065}
   m_Layer: 0
   m_Name: Capybara
   m_TagString: Untagged
@@ -193,3 +194,15 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.87, y: 2.05}
   m_EdgeRadius: 0
+--- !u!114 &-3811124619599664065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e26d16d25a688b438a88583e78e3eb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Capybara
