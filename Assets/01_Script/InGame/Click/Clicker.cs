@@ -41,7 +41,10 @@ public class Clicker : MonoBehaviour
         // Check Capybara and attack it
         if (hitCollider.TryGetComponent(out Capybara capybara))
         {
-            capybara.Hit(1);
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager == null) return;
+
+            capybara.Hit(gameManager.ClickPower);
         }
     }
 }
