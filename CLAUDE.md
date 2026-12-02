@@ -90,6 +90,7 @@ Unity에서 추가로 지키는 것:
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 코드에는 한국어 주석을 단다. 클래스 위에는 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - 함수를 나눌 때 과하게 추상화하지 않는다. 다른 곳에서 다시 쓰지 않는 코드는 호출 깊이 1~2단계까지만 분리한다.
+- 싱글톤은 `static _instance`와 `Awake` 중복 검사를 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`의 `SingletonBehaviour<T>`를 상속한다 (예: `GameManager : SingletonBehaviour<GameManager>`). `Awake`가 필요하면 `protected override`로 쓰고 맨 앞에서 `base.Awake()`를 부른다.
 
 ## 작업 방식
 
