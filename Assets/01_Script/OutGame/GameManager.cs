@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class GameManager : SingletonBehaviour<GameManager>
@@ -14,11 +15,14 @@ public class GameManager : SingletonBehaviour<GameManager>
     public double ClickPower => _clickPower;
     public double AutoPower => _autoPower;
 
+    public event Action OnCurrencyChanged;
+
     public void EarnGold(double gold)
     {
         if (gold <= 0) return;
         _gold += gold;
 
+        OnCurrencyChanged?.Invoke();
         Debug.Log($"Gold Earned: {gold}, Current Gold : {_gold}");
     }
 
@@ -26,6 +30,8 @@ public class GameManager : SingletonBehaviour<GameManager>
     {
         if (gem <= 0) return;
         _gem += gem;
+
+        OnCurrencyChanged?.Invoke();
     }
 
     // 골드를 쓰고, 모자라서 쓰지 못하면 false를 돌려준다
@@ -36,6 +42,7 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 골드를 빼고 성공을 알린다
         _gold -= gold;
+        OnCurrencyChanged?.Invoke();
         return true;
     }
 
@@ -47,6 +54,7 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 젬을 빼고 성공을 알린다
         _gem -= gem;
+        OnCurrencyChanged?.Invoke();
         return true;
     }
 }

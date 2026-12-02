@@ -1,9 +1,33 @@
+using TMPro;
 using UnityEngine;
 
-namespace _01_Script.UI.Currency
+public class UI_Currency : MonoBehaviour
 {
-    public class UI_Currency : MonoBehaviour
+    [SerializeField] private TextMeshProUGUI _goldText;
+    [SerializeField] private TextMeshProUGUI _gemText;
+
+    private GameManager _gameManager;
+
+    private void Start()
     {
-        
+        _gameManager = GameManager.Instance;
+        if (_gameManager == null) return;
+
+        _gameManager.OnCurrencyChanged += Refresh;
+    }
+
+    private void OnDestroy()
+    {
+        if (_gameManager == null) return;
+
+        _gameManager.OnCurrencyChanged -= Refresh;
+    }
+
+    private void Refresh()
+    {
+        if (_gameManager == null) return;
+
+        _goldText.text = _gameManager.Gold.ToString("N0");
+        _gemText.text = _gameManager.Gem.ToString("N0");
     }
 }
