@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 카피바라가 맞을 때 맞은 자리에 타격 이펙트를 재생하는 피드백
-public class HitVfxFeedback : MonoBehaviour, IFeedback
+public class HitEffectFeedback : MonoBehaviour, IFeedback
 {
     [Header("재생할 타격 이펙트")]
     [SerializeField] private ParticleSystem _hitVfxPrefab;
