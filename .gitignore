@@ -84,3 +84,6 @@ crashlytics-build.properties
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+
+# Archify 다이어그램 출력
+/.archify/
