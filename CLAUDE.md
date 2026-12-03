@@ -105,3 +105,4 @@ Unity에서 추가로 지키는 것:
   - `pre-commit`: `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 실행한다. `Assets/01_Script/`의 C# 파일이 `.editorconfig` 규칙(들여쓰기·중괄호·이름)을 어기면 커밋이 막힌다.
   - `commit-msg`: 커밋 메시지는 `type: 설명` 또는 `type(범위): 설명` 형식이어야 한다. type은 `asset`, `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test` 중 하나다.
 - 커밋 메시지와 PR 설명에 `Co-Authored-By: Claude …` 같은 Claude 협력 표시를 넣지 않는다.
+- 커밋은 작업 단위로 나눈다. 한 커밋에는 한 가지 작업만 담고, 서로 다른 작업이 섞여 있으면 여러 커밋으로 나눈다 (예: 스크립트 추가는 `feat`, 씬·프리팹 적용은 `asset`, 문서는 `docs`).
