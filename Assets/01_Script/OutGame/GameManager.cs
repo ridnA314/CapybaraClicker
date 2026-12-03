@@ -23,7 +23,6 @@ public class GameManager : SingletonBehaviour<GameManager>
         _gold += gold;
 
         OnCurrencyChanged?.Invoke();
-        Debug.Log($"Gold Earned: {gold}, Current Gold : {_gold}");
     }
 
     public void EarnGem(double gem)
