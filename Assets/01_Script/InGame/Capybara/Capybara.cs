@@ -14,8 +14,6 @@ public class Capybara : MonoBehaviour
 
     public void Hit(ClickInfo clickInfo)
     {
-        Debug.Log($"Capybara hit! Damage {clickInfo.Damage}");
-
         GameManager gameManager = GameManager.Instance;
         if (gameManager == null) return;
 
