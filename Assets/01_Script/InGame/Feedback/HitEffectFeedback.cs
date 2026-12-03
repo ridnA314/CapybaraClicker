@@ -16,7 +16,7 @@ public class HitEffectFeedback : MonoBehaviour, IFeedback
         // 프리팹 칸이 비어 있으면 알린다
         if (_hitVfxPrefab == null)
         {
-            Debug.LogError($"{name}의 HitVfxFeedback: Hit Vfx Prefab 칸이 비어 있습니다.", this);
+            Debug.LogError($"{name}의 HitEffectFeedback: Hit Vfx Prefab 칸이 비어 있습니다.", this);
             return;
         }
 
