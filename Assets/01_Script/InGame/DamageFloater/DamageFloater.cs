@@ -27,6 +27,9 @@ public class DamageFloater : MonoBehaviour
 
     private Sequence _sequence;
 
+    // 튀어나오기부터 흐려지기까지 연출이 끝나는 데 걸리는 시간
+    public float Duration => Mathf.Max(_popDuration, _riseDuration);
+
     private void Awake()
     {
         // 글자 칸이 비어 있으면 알린다
