@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-public class ScaleFeedback : MonoBehaviour
+public class ScaleFeedback : MonoBehaviour, IFeedback
 {
     [Header("Punch (DOPunchScale)")]
     [SerializeField] private float _punchScale = 0.2f;
@@ -9,7 +9,7 @@ public class ScaleFeedback : MonoBehaviour
     [SerializeField] private int _punchVibrato = 5;
     [SerializeField] private float _punchElasticity = 0.5f;
 
-    public void PlayScale()
+    public void Play()
     {
         transform.DOKill(); // Cancel animation that playing
         transform.localScale = Vector3.one;
