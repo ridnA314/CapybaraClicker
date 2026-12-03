@@ -1762,6 +1762,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 816163739}
+  - {fileID: 1974288104}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1228772537 stripped
@@ -1903,6 +1904,53 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9539795816b9b4efe9b930e8028dd1d9, type: 3}
+--- !u!1 &1974288103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1974288104}
+  - component: {fileID: 1974288105}
+  m_Layer: 0
+  m_Name: EffectFactory
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1974288104
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974288103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1201554348}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1974288105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974288103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 264b342598917124183ac7a3c2e0af9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectFactory
+  _damageFloaterPrefab: {fileID: 7643729586045070891, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
+  _hitVfxPrefab: {fileID: 3664380452889530594, guid: fa965c79c50af08409544366618ec100, type: 3}
+  _preloadCount: 10
 --- !u!4 &2089151047 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 182053324984472237, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
@@ -1936,7 +1984,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e485d2b5ae9daf458384ff55132898d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageFloaterFeedback
-  _damageFloaterPrefab: {fileID: 7643729586045070891, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
   _randomOffset: {x: 0.4, y: 0.2}
 --- !u!114 &2089151053
 MonoBehaviour:
@@ -1950,7 +1997,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef7d69010c466984f8f5d544c0522084, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitVfxFeedback
-  _hitVfxPrefab: {fileID: 3664380452889530594, guid: fa965c79c50af08409544366618ec100, type: 3}
   _scale: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
