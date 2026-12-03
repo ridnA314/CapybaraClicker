@@ -1,6 +1,7 @@
 using UnityEngine;
 
 //hit, when clicked
+[RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
     private FeedbackContainer _feedbackContainer;
@@ -8,7 +9,7 @@ public class Capybara : MonoBehaviour
     private void Awake()
     {
         // 자식에 있는 피드백 컨테이너를 찾아 둔다
-        _feedbackContainer = GetComponentInChildren<FeedbackContainer>();
+        _feedbackContainer = GetComponent<FeedbackContainer>();
     }
 
     public void Hit(double damage)

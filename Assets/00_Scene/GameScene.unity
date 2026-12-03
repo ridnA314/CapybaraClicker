@@ -695,9 +695,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1036040053}
-    - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1036040055}
   m_SourcePrefab: {fileID: 100100000, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
 --- !u!1001 &789802108
 PrefabInstance:
@@ -1486,18 +1483,6 @@ MonoBehaviour:
   _punchDuration: 0.15
   _punchVibrato: 5
   _punchElasticity: 0.5
---- !u!114 &1036040055
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1036040049}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55becd4e89a3a72498506cb41fa3cca4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FeedbackContainer
 --- !u!114 &1059033069 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7359785119719825122, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
