@@ -16,7 +16,7 @@ public class FlashFeedback : MonoBehaviour, IFeedback
         _originalColor = _spriteRenderer.color;
     }
 
-    public void Play()
+    public void Play(ClickInfo clickInfo)
     {
         _spriteRenderer.DOKill();
         _spriteRenderer.color = _flashColor;

@@ -9,7 +9,7 @@ public class ScaleFeedback : MonoBehaviour, IFeedback
     [SerializeField] private int _punchVibrato = 5;
     [SerializeField] private float _punchElasticity = 0.5f;
 
-    public void Play()
+    public void Play(ClickInfo clickInfo)
     {
         transform.DOKill(); // Cancel animation that playing
         transform.localScale = Vector3.one;
