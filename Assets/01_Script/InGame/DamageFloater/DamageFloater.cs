@@ -70,8 +70,5 @@ public class DamageFloater : MonoBehaviour
         _sequence.Insert(0f, transform.DOScale(targetScale, _popDuration).SetEase(Ease.OutBack));
         _sequence.Insert(0f, transform.DOMoveY(transform.position.y + _riseDistance, _riseDuration));
         _sequence.Insert(_fadeStartTime, DOTween.To(() => _damageText.alpha, alpha => _damageText.alpha = alpha, 0f, fadeDuration));
-
-        // 연출이 끝나면 오브젝트를 지운다
-        _sequence.OnComplete(() => Destroy(gameObject));
     }
 }
