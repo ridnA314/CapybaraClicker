@@ -12,8 +12,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 범위
 
-- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
-- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 오브젝트 풀링, 통계 화면
+- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 이펙트 오브젝트 풀링, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
+- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 통계 화면
 - 요청에 없는 기능은 추가하지 않는다.
 
 ## 용어
@@ -44,6 +44,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `06_Font` | TTF/OTF 원본과 TMP SDF 에셋·머티리얼 |
 | `07_Data` | 기획 값 |
 | `08_Material` | 머티리얼 (예: `HitVfx` 파티클용 `HitVfx.mat`) |
+| `Plugins` | 외부 에셋 (`CW/LeanPool` 등). 요청 없이 고치지 않는다. |
 | `Settings` | URP/Renderer2D, Volume Profile, Input Actions, 씬 템플릿 |
 
 ### GameScene Hierarchy
@@ -93,6 +94,7 @@ Unity에서 추가로 지키는 것:
 - 함수를 나눌 때 과하게 추상화하지 않는다. 다른 곳에서 다시 쓰지 않는 코드는 호출 깊이 1~2단계까지만 분리한다.
 - 싱글톤은 `static _instance`와 `Awake` 중복 검사를 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`의 `SingletonBehaviour<T>`를 상속한다 (예: `GameManager : SingletonBehaviour<GameManager>`). `Awake`가 필요하면 `protected override`로 쓰고 맨 앞에서 `base.Awake()`를 부른다.
 - Manager는 UI를 모른다. Manager 클래스는 UI 스크립트나 uGUI·TMP 컴포넌트를 참조하지 않고, 상태가 바뀌면 `event`로 알린다 (예: `GameManager.OnCurrencyChanged`). UI 쪽이 Manager의 이벤트를 구독하고 값을 읽어 화면을 갱신한다.
+- 이펙트 프리팹(대미지 숫자, 타격 이펙트 등)은 `Instantiate`/`Destroy`나 `LeanPool`을 직접 쓰지 않고 `EffectFactory`의 `Create<이름>` 메서드로 만든다. 꺼내기와 반납은 `EffectFactory`가 맡으며, `LeanPool`은 `EffectFactory` 안에서만 쓴다.
 
 ## 작업 방식
 
