@@ -1,15 +1,14 @@
-using DG.Tweening;
-using TMPro;
 using UnityEngine;
 
 //hit, when clicked
 public class Capybara : MonoBehaviour
 {
-    private IFeedback[] _feedbacks;
+    private FeedbackContainer _feedbackContainer;
 
     private void Awake()
     {
-        _feedbacks = GetComponentsInChildren<IFeedback>();
+        // 자식에 있는 피드백 컨테이너를 찾아 둔다
+        _feedbackContainer = GetComponentInChildren<FeedbackContainer>();
     }
 
     public void Hit(double damage)
@@ -21,10 +20,8 @@ public class Capybara : MonoBehaviour
 
         gameManager.EarnGold(damage);
 
-        foreach (IFeedback feedback in _feedbacks)
-        {
-            feedback.Play();
-        }
+        // 피격 연출을 모두 재생한다
+        _feedbackContainer.PlayAll();
 
         //3.Sound
         //4.Camera
