@@ -37,12 +37,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | --- | --- |
 | `00_Scene` | 씬 |
 | `01_Script` | 게임 C# 스크립트 |
-| `02_Prefab` | `Ingame/`(Stage, Capybara, Duck, DamageFloater), `UI/`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup) |
+| `02_Prefab` | `Ingame/`(Stage, Capybara, Duck, DamageFloater, HitVfx), `UI/`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup) |
 | `03_Sprite` | `Ingame/`, `UI/`(`Attendance`, `Icon`, `Login`, `Main`) |
 | `04_Animation` | Capybara·Duck의 Animator Controller와 Idle 클립. 요청 없이 고치지 않는다. |
 | `05_Audio` | BGM, 클릭 효과음 |
 | `06_Font` | TTF/OTF 원본과 TMP SDF 에셋·머티리얼 |
 | `07_Data` | 기획 값 |
+| `08_Material` | 머티리얼 (예: `HitVfx` 파티클용 `HitVfx.mat`) |
 | `Settings` | URP/Renderer2D, Volume Profile, Input Actions, 씬 템플릿 |
 
 ### GameScene Hierarchy
