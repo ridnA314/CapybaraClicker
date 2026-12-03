@@ -30,7 +30,8 @@ public class UI_Currency : MonoBehaviour
     {
         if (_gameManager == null) return;
 
-        _goldText.text = _gameManager.Gold.ToString("N0");
-        _gemText.text = _gameManager.Gem.ToString("N0");
+        // 골드와 젬은 큰 숫자를 단위로 줄여 적는다
+        _goldText.text = _gameManager.Gold.ToFormattedString();
+        _gemText.text = _gameManager.Gem.ToFormattedString();
     }
 }
