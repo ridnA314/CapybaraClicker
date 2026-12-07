@@ -1,10 +1,25 @@
+using System;
 using System.Globalization;
 using UnityEngine;
 
-// 재화 잔액을 PlayerPrefs에 문자열로 저장하고 읽는 일반 클래스.
+// 재화 잔액을 계정의 이메일별로 PlayerPrefs에 문자열로 저장하고 읽는 일반 클래스.
 public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 {
     private const string KeyPrefix = "Currency_";
+
+    // 모든 키 앞에 붙여 계정마다 저장 칸을 나누는 이메일.
+    private readonly string _email;
+
+    public PlayerPrefsCurrencyRepository(string email)
+    {
+        // 이메일이 비어 있으면 계정을 구별할 수 없다.
+        if (string.IsNullOrEmpty(email))
+        {
+            throw new ArgumentException("이메일이 비어 있습니다.", nameof(email));
+        }
+
+        _email = email;
+    }
 
     public Currency Load(CurrencyType type)
     {
@@ -43,9 +58,9 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
         PlayerPrefs.Save();
     }
 
-    // 재화 종류마다 다른 PlayerPrefs 키를 만드는 유일한 곳.
-    private static string GetKey(CurrencyType type)
+    // 계정과 재화 종류마다 다른 PlayerPrefs 키({이메일}_Currency_{종류})를 만드는 유일한 곳.
+    private string GetKey(CurrencyType type)
     {
-        return KeyPrefix + type;
+        return $"{_email}_{KeyPrefix}{type}";
     }
 }

@@ -1,8 +1,12 @@
 using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 재화 종류별 잔액을 배열 하나에 들고 더하기와 빼기를 맡는 싱글톤 클래스.
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
 
     // 잔액을 저장하고 불러오는 저장소.
@@ -16,8 +20,19 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         // 싱글톤 등록을 먼저 마친다.
         base.Awake();
 
-        // 저장소를 만든다.
-        _repository = new PlayerPrefsCurrencyRepository();
+        // 로그인한 계정의 이메일을 읽는다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+
+        // 로그인하지 않고 바로 플레이했으면 경고를 남기고 로그인 씬을 연다.
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning($"로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 그 이메일로 저장소를 만든다.
+        _repository = new PlayerPrefsCurrencyRepository(email);
 
         // 저장된 잔액으로 배열을 채운다.
         LoadBalances();

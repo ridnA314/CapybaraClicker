@@ -1,9 +1,24 @@
+using System;
 using UnityEngine;
 
-// 업그레이드 레벨을 PlayerPrefs에 정수로 저장하고 읽는 일반 클래스.
+// 업그레이드 레벨을 계정의 이메일별로 PlayerPrefs에 정수로 저장하고 읽는 일반 클래스.
 public class PlayerPrefsUpgradeRepository : IUpgradeRepository
 {
     private const string KeyPrefix = "Upgrade_";
+
+    // 모든 키 앞에 붙여 계정마다 저장 칸을 나누는 이메일.
+    private readonly string _email;
+
+    public PlayerPrefsUpgradeRepository(string email)
+    {
+        // 이메일이 비어 있으면 계정을 구별할 수 없다.
+        if (string.IsNullOrEmpty(email))
+        {
+            throw new ArgumentException("이메일이 비어 있습니다.", nameof(email));
+        }
+
+        _email = email;
+    }
 
     public int LoadLevel(UpgradeType type)
     {
@@ -33,9 +48,9 @@ public class PlayerPrefsUpgradeRepository : IUpgradeRepository
         PlayerPrefs.Save();
     }
 
-    // 업그레이드 종류마다 다른 PlayerPrefs 키를 만드는 유일한 곳.
-    private static string GetKey(UpgradeType type)
+    // 계정과 업그레이드 종류마다 다른 PlayerPrefs 키({이메일}_Upgrade_{종류})를 만드는 유일한 곳.
+    private string GetKey(UpgradeType type)
     {
-        return KeyPrefix + type;
+        return $"{_email}_{KeyPrefix}{type}";
     }
 }

@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 다섯 종류의 업그레이드를 만들어 들고, 레벨 올리기와 파워 계산을 맡는 싱글톤 클래스.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private Upgrade[] _upgrades;
@@ -32,8 +35,22 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 싱글톤 등록을 먼저 마친다.
         base.Awake();
 
-        // 저장소를 만든다.
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 로그인한 계정의 이메일을 읽는다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+
+        // 로그인하지 않고 바로 플레이했으면 경고를 남기고 로그인 씬을 연다.
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning($"로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+
+            // 씬이 바뀌기 전 한 프레임 동안 화면이 읽을 수 있게 저장소 없이 레벨 0으로 만든다.
+            _upgrades = CreateUpgrades(_specTable, null);
+            return;
+        }
+
+        // 그 이메일로 저장소를 만든다.
+        _repository = new PlayerPrefsUpgradeRepository(email);
 
         // 표의 줄마다 저장된 레벨로 업그레이드를 만든다.
         _upgrades = CreateUpgrades(_specTable, _repository);
@@ -75,9 +92,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         List<string> duplicated = new List<string>();
         for (int i = 0; i < table.Specs.Count; i++)
         {
-            // 저장된 레벨을 0부터 최대 레벨 사이로 맞춰 업그레이드를 만든다.
+            // 저장된 레벨(저장소가 없으면 0)을 0부터 최대 레벨 사이로 맞춰 업그레이드를 만든다.
             UpgradeSpec spec = table.Specs[i];
-            int level = Math.Clamp(repository.LoadLevel(spec.Type), 0, spec.MaxLevel);
+            int savedLevel = repository != null ? repository.LoadLevel(spec.Type) : 0;
+            int level = Math.Clamp(savedLevel, 0, spec.MaxLevel);
             Upgrade upgrade = new Upgrade(spec, level);
             int index = (int)upgrade.Type;
             if (upgrades[index] != null)
