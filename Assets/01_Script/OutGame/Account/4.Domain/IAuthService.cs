@@ -2,7 +2,7 @@
 public interface IAuthService
 {
     //계정으로 로그인, 없는 이메일이거나 비밀번호가 다르면 실패 결과를 반환
-    AuthResult Login(Account account);
+    AuthResult LogIn(Account account);
 
     //새로운 계정의 가입, 이미 있는 이메일이면 실패 결과 반환
     AuthResult Register(Account account);

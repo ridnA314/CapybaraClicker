@@ -9,7 +9,7 @@ public class LocalAuthService : IAuthService
     private const string AccountKeyPrefix = "Account_";
     private const string LoggedInEmailKey = "Account_LoggedInEmail";
 
-    public AuthResult Login(Account account)
+    public AuthResult LogIn(Account account)
     {
         // 계정이 비어 있으면 처리할 수 없다.
         if (account == null)
