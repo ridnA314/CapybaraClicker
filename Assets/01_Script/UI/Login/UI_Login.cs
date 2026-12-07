@@ -22,6 +22,9 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
 
+    private readonly EmailSpecification _emailSpec = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpec = new PasswordSpecification();
+
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
     private bool _isLoading;
 
@@ -30,11 +33,45 @@ public class UI_Login : MonoBehaviour
         // 가입·로그인 유스케이스를 만든다.
         _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
-        // 처음에는 안내 글을 비워 둔다.
-        _messageText.text = string.Empty;
+        // 두 칸의 글자가 바뀔 때마다 다시 검사한다.
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
 
         // 로그인 버튼 클릭을 받을 함수를 연결한다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
+
+        // 처음 입력값으로 한 번 검사한다. 빈 칸은 안내하지 않으므로 안내 글은 비고 버튼은 꺼진다.
+        Validate();
+    }
+
+    private void OnInputChanged(string _)
+    {
+        // 어느 칸이 바뀌든 두 칸을 함께 다시 검사한다.
+        Validate();
+    }
+
+    private void Validate()
+    {
+        // 두 칸이 각각 명세를 지키는지 본다.
+        bool isEmailValid = _emailSpec.IsSatisfiedBy(_emailInput.text);
+        bool isPasswordValid = _passwordSpec.IsSatisfiedBy(_passwordInput.text);
+
+        // 글자를 넣은 칸만 이메일, 비밀번호 순으로 틀린 이유를 안내하고, 없으면 안내 글을 비운다.
+        if (!isEmailValid && _emailInput.text.Length > 0)
+        {
+            _messageText.text = _emailSpec.ErrorMessage;
+        }
+        else if (!isPasswordValid && _passwordInput.text.Length > 0)
+        {
+            _messageText.text = _passwordSpec.ErrorMessage;
+        }
+        else
+        {
+            _messageText.text = string.Empty;
+        }
+
+        // 두 칸이 모두 명세를 지킬 때만 로그인 버튼을 켠다.
+        _loginButton.interactable = isEmailValid && isPasswordValid;
     }
 
     private void OnLoginButtonClicked()
