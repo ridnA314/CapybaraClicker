@@ -123,3 +123,7 @@ Unity에서 추가로 지키는 것:
 ## 아웃게임 구조
 
 아웃게임 코드(`Assets/01_Script/OutGame`, `Assets/01_Script/UI`)를 만들거나 고치기 전에 `.claude/rules/outgame.md`를 읽고 따른다.
+
+# 단위테스트
+- '4.Domain'이나 명세 코드를 고친 뒤에는 EditMode 테스트를 시행하여 모두 통과해야 끝난 것이다. 테스트가 실패하면 테스트를 고치지 말고 어떤 테스트가 왜 실패했는지 알린다.
+- 테스트는 `Assets/01_Script/Tests/Editor`에 둔다.
