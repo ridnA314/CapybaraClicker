@@ -1,37 +1,40 @@
 using TMPro;
 using UnityEngine;
 
+// 상단 골드·젬 칸에 현재 잔액을 표시하는 UI 클래스.
 public class UI_Currency : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI _goldText;
     [SerializeField] private TextMeshProUGUI _gemText;
 
-    private GameManager _gameManager;
-
     private void Start()
     {
-        _gameManager = GameManager.Instance;
-        if (_gameManager == null) return;
+        // 재화 변경 이벤트를 구독한다.
+        CurrencyManager.Instance.OnCurrencyChanged += Refresh;
 
-        _gameManager.OnCurrencyChanged += Refresh;
-
-        // 처음 값을 바로 보여 준다
-        Refresh();
+        // 모든 종류를 현재 잔액으로 한 번 맞춘다.
+        Refresh(CurrencyManager.Instance.Get(CurrencyType.Gold));
+        Refresh(CurrencyManager.Instance.Get(CurrencyType.Gem));
     }
 
     private void OnDestroy()
     {
-        if (_gameManager == null) return;
+        // 인스턴스가 이미 사라졌으면 해제할 것이 없다.
+        if (CurrencyManager.Instance == null)
+        {
+            return;
+        }
 
-        _gameManager.OnCurrencyChanged -= Refresh;
+        // 재화 변경 이벤트 구독을 해제한다.
+        CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
     }
 
-    private void Refresh()
+    private void Refresh(Currency currency)
     {
-        if (_gameManager == null) return;
+        // 바뀐 종류에 맞는 텍스트를 고른다.
+        TextMeshProUGUI text = currency.Type == CurrencyType.Gold ? _goldText : _gemText;
 
-        // 골드와 젬은 큰 숫자를 단위로 줄여 적는다
-        _goldText.text = _gameManager.Gold.ToFormattedString();
-        _gemText.text = _gameManager.Gem.ToFormattedString();
+        // 1.50K 같은 줄임 형식으로 잔액을 넣는다.
+        text.text = currency.ToFormattedString();
     }
 }

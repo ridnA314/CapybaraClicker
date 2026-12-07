@@ -14,10 +14,8 @@ public class Capybara : MonoBehaviour
 
     public void Hit(ClickInfo clickInfo)
     {
-        GameManager gameManager = GameManager.Instance;
-        if (gameManager == null) return;
-
-        gameManager.EarnGold(clickInfo.Damage);
+        // 대미지만큼 골드를 재화로 만들어 더한다
+        CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
 
         // 피격 정보를 넘겨 연출을 모두 재생한다
         _feedbackContainer.PlayAll(clickInfo);

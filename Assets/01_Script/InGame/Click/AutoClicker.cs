@@ -29,14 +29,11 @@ public class AutoClicker : MonoBehaviour
         _elapsed += Time.deltaTime;
         if (_elapsed < _interval) return;
 
-        GameManager gameManager = GameManager.Instance;
-        if (gameManager == null) return;
-
         // 시간을 되돌린다
         _elapsed = 0f;
 
         // 카피바라 위치와 자동 파워로 클릭 정보를 만들어 공격한다
-        ClickInfo clickInfo = new ClickInfo(gameManager.AutoPower, _capybara.transform.position, ClickType.Auto);
+        ClickInfo clickInfo = new ClickInfo(UpgradeManager.Instance.AutoPower, _capybara.transform.position, ClickType.Auto);
         _capybara.Hit(clickInfo);
     }
 }

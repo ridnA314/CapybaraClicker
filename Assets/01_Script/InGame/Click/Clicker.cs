@@ -41,11 +41,8 @@ public class Clicker : MonoBehaviour
         // Check Capybara and attack it
         if (hitCollider.TryGetComponent(out Capybara capybara))
         {
-            GameManager gameManager = GameManager.Instance;
-            if (gameManager == null) return;
-
             // 누른 자리와 클릭 파워로 클릭 정보를 만들어 넘긴다
-            ClickInfo clickInfo = new ClickInfo(gameManager.ClickPower, worldPosition, ClickType.Manul);
+            ClickInfo clickInfo = new ClickInfo(UpgradeManager.Instance.ClickPower, worldPosition, ClickType.Manul);
             capybara.Hit(clickInfo);
         }
     }
