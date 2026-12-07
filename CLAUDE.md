@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Unity `6000.3.22f1`, URP 2D Renderer(`Assets/Settings/Renderer2D.asset`)를 기준으로 한다.
 - UI 캔버스 기준 해상도는 1080×2400이다 (`HUD`, `UI_Login`의 Canvas Scaler).
-- 씬은 `Assets/00_Scene/GameScene.unity` 하나이고, 빌드 설정에도 이 씬만 들어 있다.
+- 씬은 `Assets/00_Scene/LoginScene.unity`와 `Assets/00_Scene/GameScene.unity` 두 개다. 빌드 설정에는 `LoginScene`(0번), `GameScene`(1번) 순서로 들어 있어 게임은 로그인 화면에서 시작한다.
 
 ## 범위
 
@@ -54,6 +54,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `Stage`, `Capybara`, `Duck` 프리팹은 `---Game---` 아래에, `HUD`는 `---UI---` 아래에, `BGM`은 `---Sound---` 아래에 있다.
 - EventSystem과 InputSystemUIInputModule은 별도 자식이 아니라 `---UI---` 오브젝트에 직접 붙어 있다.
 - `Capybara` 프리팹은 루트에 Box Collider 2D가 있고, 자식 `Visual`에 Sprite Renderer와 Animator가 있다.
+
+### LoginScene Hierarchy
+
+- 묶음은 `---Manager---`, `---UI---` 두 개다. `Main Camera`는 묶음 밖에 있다.
+- `UI_Login` 프리팹은 `---UI---` 아래에 있다.
+- EventSystem과 InputSystemUIInputModule은 GameScene과 같이 `---UI---` 오브젝트에 직접 붙어 있다.
 
 ### Unity 관리 파일
 
