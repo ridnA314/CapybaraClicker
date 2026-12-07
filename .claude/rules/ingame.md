@@ -1,7 +1,6 @@
 ---
 paths:
   - "Assets/01_Script/InGame/**"
-  - "Assets/01_Script/UI/**"
 ---
 
 # 인게임 구조
@@ -14,11 +13,11 @@ AutoClicker (---Game---/Duck)        _interval초마다 카피바라 위치로 �
         │ ClickInfo(Damage, HitPosition, ClickType)
         ▼
 Capybara.Hit(clickInfo)
-        ├─ GameManager.EarnGold(clickInfo.Damage) ──▶ OnCurrencyChanged ──▶ UI_Currency.Refresh
+        ├─ CurrencyManager.Add(new Currency(Gold, clickInfo.Damage)) ──▶ OnCurrencyChanged ──▶ UI_Currency.Refresh
         └─ FeedbackContainer.PlayAll(clickInfo) ──▶ 각 IFeedback.Play(clickInfo)
 ```
 
-- `ClickInfo`는 한 번의 공격 정보를 담는 읽기 전용 구조체다. `Damage`는 수동 공격이면 `GameManager.ClickPower`, 자동 공격이면 `AutoPower`다. `HitPosition`은 수동이면 누른 월드 좌표, 자동이면 카피바라 위치다.
+- `ClickInfo`는 한 번의 공격 정보를 담는 읽기 전용 구조체다. `Damage`는 수동 공격이면 `UpgradeManager.ClickPower`, 자동 공격이면 `UpgradeManager.AutoPower`다. `HitPosition`은 수동이면 누른 월드 좌표, 자동이면 카피바라 위치다.
 - `ClickType`은 `Manul`(수동)과 `Auto`(자동) 두 가지다. 코드의 철자가 `Manul`이므로 그대로 쓴다.
 - 골드를 바꾸는 곳은 `Capybara.Hit` 하나다. 피드백과 이펙트는 게임 데이터를 바꾸지 않는다.
 
@@ -47,10 +46,11 @@ Capybara.Hit(clickInfo)
 - 이펙트 쪽(`DamageFloater`, HitVfx 프리팹)은 Factory도 풀도 모른다. 재사용될 때를 위해 `DamageFloater.Show`가 위치·글자·색·크기를 매번 다시 설정한다.
 - 새 이펙트를 추가할 때는 `EffectFactory`에 프리팹 칸과 `Create<이름>` 메서드를 추가한다.
 
-## 재화
+## 아웃게임과 닿는 곳
 
-- `GameManager`(`---Manager---/GameManager`)가 골드·젬과 `ClickPower`·`AutoPower`를 가진다. 재화는 `EarnGold`/`EarnGem`으로 늘리고 `TrySpendGold`/`TrySpendGem`으로 쓴다. 바뀔 때마다 `OnCurrencyChanged`를 알린다.
-- `UI_Currency`(HUD의 `TopBar`)가 이 이벤트를 구독하고, `NumberExtension.ToFormattedString()`으로 큰 숫자를 단위로 줄여 보여 준다.
+- `ClickInfo`의 대미지는 `UpgradeManager`의 `ClickPower`와 `AutoPower`로 정한다. 인게임에서 파워를 따로 계산하지 않는다.
+- 골드는 `Capybara.Hit` 안에서 `CurrencyManager.Add`로만 올린다. 아웃게임을 쓰는 방법은 `.claude/rules/outgame.md`를 따른다.
+- 화면에 보이는 큰 숫자는 `ToFormattedString()`으로 적는다.
 
 ## 스크립트 폴더
 
@@ -62,5 +62,3 @@ Capybara.Hit(clickInfo)
 | `01_Script/InGame/Feedback` | `IFeedback`, `FeedbackContainer`, 각 `<이름>Feedback` |
 | `01_Script/InGame/DamageFloater` | `DamageFloater` |
 | `01_Script/InGame/Factory` | `EffectFactory` |
-| `01_Script/OutGame` | `GameManager` |
-| `01_Script/UI` | `Currency/UI_Currency` |

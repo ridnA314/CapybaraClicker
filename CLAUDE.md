@@ -92,8 +92,8 @@ Unity에서 추가로 지키는 것:
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 코드에는 한국어 주석을 단다. 클래스 위에는 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - 함수를 나눌 때 과하게 추상화하지 않는다. 다른 곳에서 다시 쓰지 않는 코드는 호출 깊이 1~2단계까지만 분리한다.
-- 싱글톤은 `static _instance`와 `Awake` 중복 검사를 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`의 `SingletonBehaviour<T>`를 상속한다 (예: `GameManager : SingletonBehaviour<GameManager>`). `Awake`가 필요하면 `protected override`로 쓰고 맨 앞에서 `base.Awake()`를 부른다.
-- Manager는 UI를 모른다. Manager 클래스는 UI 스크립트나 uGUI·TMP 컴포넌트를 참조하지 않고, 상태가 바뀌면 `event`로 알린다 (예: `GameManager.OnCurrencyChanged`). UI 쪽이 Manager의 이벤트를 구독하고 값을 읽어 화면을 갱신한다.
+- 싱글톤은 `static _instance`와 `Awake` 중복 검사를 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`의 `SingletonBehaviour<T>`를 상속한다 (예: `CurrencyManager : SingletonBehaviour<CurrencyManager>`). `Awake`가 필요하면 `protected override`로 쓰고 맨 앞에서 `base.Awake()`를 부른다.
+- Manager는 UI를 모른다. Manager 클래스는 UI 스크립트나 uGUI·TMP 컴포넌트를 참조하지 않고, 상태가 바뀌면 `event`로 알린다 (예: `CurrencyManager.OnCurrencyChanged`). UI 쪽이 Manager의 이벤트를 구독하고 값을 읽어 화면을 갱신한다.
 - 이펙트 프리팹(대미지 숫자, 타격 이펙트 등)은 `Instantiate`/`Destroy`나 `LeanPool`을 직접 쓰지 않고 `EffectFactory`의 `Create<이름>` 메서드로 만든다. 꺼내기와 반납은 `EffectFactory`가 맡으며, `LeanPool`은 `EffectFactory` 안에서만 쓴다.
 
 ## 작업 방식
@@ -109,3 +109,11 @@ Unity에서 추가로 지키는 것:
   - `commit-msg`: 커밋 메시지는 `type: 설명` 또는 `type(범위): 설명` 형식이어야 한다. type은 `asset`, `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test` 중 하나다.
 - 커밋 메시지와 PR 설명에 `Co-Authored-By: Claude …` 같은 Claude 협력 표시를 넣지 않는다.
 - 커밋은 작업 단위로 나눈다. 한 커밋에는 한 가지 작업만 담고, 서로 다른 작업이 섞여 있으면 여러 커밋으로 나눈다 (예: 스크립트 추가는 `feat`, 씬·프리팹 적용은 `asset`, 문서는 `docs`).
+
+## 인게임 구조
+
+인게임 코드(`Assets/01_Script/InGame`)를 만들거나 고치기 전에 `.claude/rules/ingame.md`를 읽고 따른다.
+
+## 아웃게임 구조
+
+아웃게임 코드(`Assets/01_Script/OutGame`, `Assets/01_Script/UI`)를 만들거나 고치기 전에 `.claude/rules/outgame.md`를 읽고 따른다.
