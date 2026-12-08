@@ -6,7 +6,7 @@ public class Attendance : IReadOnlyAttendance
     // 한 회차의 칸 수. 프리팹의 Slot1~Slot7과 맞춘 값이다.
     public const int SlotCount = 7;
 
-    // 한 번도 받지 않은 출석(받은 총 일수 0, 마지막 수령 날짜 없음)을 만든다. (저장된 상태로 복원하는 생성자는 이슈 3에서 더한다)
+    // 한 번도 받지 않은 출석(받은 총 일수 0, 마지막 수령 날짜 없음)을 만든다.
     public Attendance()
     {
         // 받은 총 일수를 0으로 둔다.
@@ -14,6 +14,22 @@ public class Attendance : IReadOnlyAttendance
 
         // 마지막 수령 날짜를 "없음"으로 둔다.
         LastClaimDate = LastClaimDate.None;
+    }
+
+    // 저장된 받은 총 일수와 마지막 수령 날짜로 출석을 복원한다. 받은 총 일수가 음수이면 ArgumentOutOfRangeException을 던진다.
+    public Attendance(int claimedCount, LastClaimDate lastClaimDate)
+    {
+        // 받은 총 일수가 음수이면 예외를 던진다.
+        if (claimedCount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, "받은 총 일수는 0 이상이어야 한다.");
+        }
+
+        // 저장된 받은 총 일수를 둔다.
+        ClaimedCount = claimedCount;
+
+        // 저장된 마지막 수령 날짜를 둔다.
+        LastClaimDate = lastClaimDate;
     }
 
     // 지금까지 받은 총 일수.
@@ -34,8 +50,8 @@ public class Attendance : IReadOnlyAttendance
             return true;
         }
 
-        // 마지막 수령 날짜가 오늘과 같은 날짜면 받을 수 없다.
-        return LastClaimDate.Date != today.Date;
+        // 오늘이 마지막 수령 날짜보다 뒤일 때만 받을 수 있다. 같은 날이거나 앞이면(시계를 되돌림) 받을 수 없다.
+        return today.Date > LastClaimDate.Date;
     }
 
     // 오늘 날짜로 받는다. 성공하면 받은 칸 번호(0부터)를 slot에 담고 받은 총 일수를 1 늘리고 마지막 수령 날짜를 오늘로 둔다.
@@ -64,6 +80,12 @@ public class Attendance : IReadOnlyAttendance
         if (slot < 0 || slot >= SlotCount)
         {
             throw new ArgumentOutOfRangeException(nameof(slot), slot, $"칸 번호는 0 이상 {SlotCount} 미만이어야 한다.");
+        }
+
+        // 오늘 7일차를 받은 직후(받은 총 일수가 0보다 크고 SlotCount의 배수, 마지막 수령 날짜가 오늘)면 모든 칸이 Done이다.
+        if (ClaimedCount > 0 && NextSlot == 0 && LastClaimDate.Equals(LastClaimDate.From(today)))
+        {
+            return AttendanceSlotState.Done;
         }
 
         // 이번 회차에서 이미 받은 칸이면 Done이다.

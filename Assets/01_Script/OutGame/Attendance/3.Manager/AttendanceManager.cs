@@ -1,9 +1,13 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-// 출석 보상 표와 출석 엔티티를 들고, 오늘 날짜로 수령을 기록하는 싱글톤 클래스.
+// 출석 보상 표와 출석 엔티티를 들고, 오늘 날짜로 수령을 기록하고 저장하는 싱글톤 클래스.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
+    // 로그인하지 않았을 때 여는 씬 이름.
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
     // 검사를 통과한 보상 표.
@@ -11,6 +15,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     // 지금 출석 상태. 상태를 바꾸는 곳은 이 Manager뿐이다.
     private Attendance _attendance;
+
+    // 받은 총 일수와 마지막 수령 날짜를 저장하고 불러오는 저장소. 만든 뒤에는 약속 타입으로만 든다.
+    private IAttendanceRepository _repository;
 
     // 수령이 기록될 때마다 바뀐 뒤의 출석을 담아 한 번 호출되는 이벤트.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
@@ -21,7 +28,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 지금 출석 상태를 읽기 전용으로 내어 준다.
     public IReadOnlyAttendance Current => _attendance;
 
-    // 표를 검사해 보상 표를 만들고, 한 번도 받지 않은 출석 엔티티를 만든다.
+    // 표를 검사해 보상 표를 만들고, 로그인한 이메일로 저장소를 만들어 저장된 상태로 출석을 복원한다.
+    // 로그인하지 않았으면 경고를 남기고 LoginScene을 열며, 씬이 바뀌기 전 한 프레임 동안 읽을 수 있게 저장소 없이 한 번도 받지 않은 출석을 만든다.
     protected override void Awake()
     {
         // 싱글톤 등록을 먼저 마친다.
@@ -36,8 +44,25 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 표를 검사해 보상 표를 만든다. 잘못된 표면 생성자가 무엇이 잘못됐는지 적어 예외를 던진다.
         _rewards = new AttendanceRewardTable(_rewardTable.Rewards);
 
-        // 한 번도 받지 않은 출석으로 시작한다. (저장된 상태 복원은 이슈 3에서 더한다)
-        _attendance = new Attendance();
+        // 로그인한 계정의 이메일을 읽는다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+
+        // 로그인하지 않고 바로 플레이했으면 경고를 남기고 로그인 씬을 연다.
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning($"로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+
+            // 씬이 바뀌기 전 한 프레임 동안 화면이 읽을 수 있게 저장소 없이 한 번도 받지 않은 출석을 만든다.
+            _attendance = new Attendance();
+            return;
+        }
+
+        // 그 이메일로 저장소를 만든다.
+        _repository = new PlayerPrefsAttendanceRepository(email);
+
+        // 저장된 받은 총 일수와 마지막 수령 날짜로 출석을 복원한다.
+        _attendance = new Attendance(_repository.LoadClaimedCount(), _repository.LoadLastClaimDate());
     }
 
     // 칸 번호(0부터)의 보상을 돌려준다.
@@ -61,7 +86,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         return _attendance.GetSlotState(slot, Today);
     }
 
-    // 오늘 날짜로 수령을 기록하고 받은 칸의 보상을 reward에 담는다. 성공하면 OnAttendanceChanged를 한 번 낸다.
+    // 오늘 날짜로 수령을 기록하고 받은 칸의 보상을 reward에 담는다. 성공하면 마지막 수령 날짜를 먼저, 받은 총 일수를 나중에 저장한 뒤 OnAttendanceChanged를 한 번 낸다.
     public bool TryClaim(out Currency reward)
     {
         // 오늘 받을 수 없으면 보상 없이 실패한다.
@@ -73,6 +98,12 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 받은 칸의 보상을 담는다.
         reward = _rewards.GetReward(slot);
+
+        // 마지막 수령 날짜를 먼저 저장한다.
+        _repository.SaveLastClaimDate(_attendance.LastClaimDate.Date);
+
+        // 받은 총 일수를 나중에 저장한다.
+        _repository.SaveClaimedCount(_attendance.ClaimedCount);
 
         // 바뀐 뒤의 출석을 구독자에게 알린다.
         OnAttendanceChanged?.Invoke(_attendance);
