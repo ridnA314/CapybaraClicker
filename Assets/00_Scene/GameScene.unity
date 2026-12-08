@@ -1521,6 +1521,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
   _button: {fileID: 789802110}
   _popup: {fileID: 1349572403}
+  _redDot: {fileID: 1723699484}
 --- !u!1 &832263410
 GameObject:
   m_ObjectHideFlags: 0
@@ -2838,6 +2839,11 @@ Transform:
   - {fileID: 191266361}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1723699484 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2526500252365705811, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 789802108}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1750219504
 MonoBehaviour:
   m_ObjectHideFlags: 0
