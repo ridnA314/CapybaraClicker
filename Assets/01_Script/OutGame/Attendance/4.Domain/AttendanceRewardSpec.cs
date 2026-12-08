@@ -11,7 +11,7 @@ public class AttendanceRewardSpec
     // Unity 직렬화와 Inspector가 쓰는 기본 생성자.
     public AttendanceRewardSpec()
     {
-        throw new NotImplementedException();
+        // 칸은 필드에 적힌 기본값(젬 1)으로 둔다.
     }
 
     // 테스트에서 값을 정해 만들 때 쓰는 생성자. 검사는 하지 않는다.

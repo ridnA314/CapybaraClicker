@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,5 +7,5 @@ public class AttendanceRewardTableSO : ScriptableObject
 {
     [SerializeField] private List<AttendanceRewardSpec> _rewards = new List<AttendanceRewardSpec>();
 
-    public IReadOnlyList<AttendanceRewardSpec> Rewards => throw new NotImplementedException();
+    public IReadOnlyList<AttendanceRewardSpec> Rewards => _rewards;
 }
