@@ -32,6 +32,21 @@ public class Attendance : IReadOnlyAttendance
         LastClaimDate = lastClaimDate;
     }
 
+    // 오늘 날짜로 출석을 복원한다. 마지막 수령 날짜가 "깨짐"이면 오늘로 고치고 repaired를 true로, 아니면 그대로 두고 false로 돌려준다.
+    public static Attendance Restore(int claimedCount, LastClaimDate lastClaimDate, DateTime today, out bool repaired)
+    {
+        // 깨졌으면 오늘 날짜로 고치고 repaired를 true로 둔다.
+        if (lastClaimDate.IsBroken)
+        {
+            repaired = true;
+            return new Attendance(claimedCount, LastClaimDate.From(today));
+        }
+
+        // 아니면 그대로 복원하고 repaired를 false로 둔다.
+        repaired = false;
+        return new Attendance(claimedCount, lastClaimDate);
+    }
+
     // 지금까지 받은 총 일수.
     public int ClaimedCount { get; private set; }
 
@@ -44,6 +59,12 @@ public class Attendance : IReadOnlyAttendance
     // 오늘 날짜로 받을 수 있는지 본다. 날짜는 시각 없이 비교한다.
     public bool CanClaim(DateTime today)
     {
+        // 마지막 수령 날짜가 깨졌으면 오늘 받은 것으로 보아 받을 수 없다.
+        if (LastClaimDate.IsBroken)
+        {
+            return false;
+        }
+
         // 한 번도 받지 않았으면 받을 수 있다.
         if (!LastClaimDate.HasValue)
         {

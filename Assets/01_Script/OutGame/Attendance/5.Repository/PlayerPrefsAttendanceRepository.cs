@@ -42,8 +42,8 @@ public class PlayerPrefsAttendanceRepository : IAttendanceRepository
             return 0;
         }
 
-        // 저장된 정수를 그대로 돌려준다.
-        return PlayerPrefs.GetInt(key, 0);
+        // 저장된 정수가 음수이면 0으로 돌려준다. 정수로 읽히지 않으면 GetInt가 0을 준다.
+        return Math.Max(0, PlayerPrefs.GetInt(key, 0));
     }
 
     // 키가 없으면 None, 있으면 yyyy-MM-dd로 읽은 날짜를 돌려준다.
@@ -58,11 +58,11 @@ public class PlayerPrefsAttendanceRepository : IAttendanceRepository
             return LastClaimDate.None;
         }
 
-        // yyyy-MM-dd로 읽히지 않으면 예외 대신 없음을 돌려준다.
+        // yyyy-MM-dd로 읽히지 않으면 예외 대신 깨짐을 돌려준다.
         string saved = PlayerPrefs.GetString(key, string.Empty);
         if (!DateTime.TryParseExact(saved, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date))
         {
-            return LastClaimDate.None;
+            return LastClaimDate.Broken;
         }
 
         // 읽은 날짜로 마지막 수령 날짜를 만든다.

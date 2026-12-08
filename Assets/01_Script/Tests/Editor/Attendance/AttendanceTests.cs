@@ -784,4 +784,152 @@ public class AttendanceTests
         Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
         Assert.That(attendance.LastClaimDate.Date, Is.EqualTo(Yesterday));
     }
+
+    // 이슈 6: 깨진 출석 데이터 복구
+
+    [Test]
+    public void Restore는_깨진_날짜이면_LastClaimDate의_Date가_오늘이다()
+    {
+        // 준비: 깨진 날짜를 정한다.
+        LastClaimDate broken = LastClaimDate.Broken;
+
+        // 실행: 오늘 날짜로 복원한다.
+        Attendance attendance = Attendance.Restore(3, broken, Today, out _);
+
+        // 확인: 마지막 수령 날짜가 오늘이어야 한다.
+        Assert.That(attendance.LastClaimDate.Date, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void Restore는_깨진_날짜이면_repaired가_true다()
+    {
+        // 실행: 깨진 날짜로 복원한다.
+        Attendance.Restore(3, LastClaimDate.Broken, Today, out bool repaired);
+
+        // 확인: 고쳤다고 알려야 한다.
+        Assert.That(repaired, Is.True);
+    }
+
+    [Test]
+    public void 깨진_날짜로_복원한_출석은_오늘_CanClaim이_false다()
+    {
+        // 준비: 깨진 날짜로 복원한다.
+        Attendance attendance = Attendance.Restore(3, LastClaimDate.Broken, Today, out _);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void Restore는_정상_날짜이면_어제_그대로이고_repaired가_false다()
+    {
+        // 준비: 어제 날짜를 정한다.
+        LastClaimDate yesterday = LastClaimDate.From(Yesterday);
+
+        // 실행: 복원한다.
+        Attendance attendance = Attendance.Restore(3, yesterday, Today, out bool repaired);
+
+        // 확인: 날짜는 어제 그대로이고 고치지 않았어야 한다.
+        Assert.That(attendance.LastClaimDate.Date, Is.EqualTo(Yesterday));
+        Assert.That(repaired, Is.False);
+    }
+
+    [Test]
+    public void Restore는_None이면_None_그대로이고_repaired가_false다()
+    {
+        // 실행: 날짜 없음으로 복원한다.
+        Attendance attendance = Attendance.Restore(0, LastClaimDate.None, Today, out bool repaired);
+
+        // 확인: None 그대로이고 고치지 않았어야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(LastClaimDate.None));
+        Assert.That(repaired, Is.False);
+    }
+
+    [Test]
+    public void 깨진_날짜로_복원한_출석은_오늘_23시_59분_59초에_CanClaim이_false다()
+    {
+        // 준비: 깨진 날짜로 복원한다.
+        Attendance attendance = Attendance.Restore(3, LastClaimDate.Broken, Today, out _);
+
+        // 실행: 오늘 23:59:59로 묻는다.
+        bool canClaim = attendance.CanClaim(new DateTime(2026, 12, 8, 23, 59, 59));
+
+        // 확인: 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void 깨진_날짜로_복원한_출석은_내일_0시_0분_0초에_CanClaim이_true다()
+    {
+        // 준비: 깨진 날짜로 복원한다.
+        Attendance attendance = Attendance.Restore(3, LastClaimDate.Broken, Today, out _);
+
+        // 실행: 내일 00:00:00으로 묻는다.
+        bool canClaim = attendance.CanClaim(Tomorrow);
+
+        // 확인: 받을 수 있어야 한다.
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 깨진_날짜로_복원한_받은_총_일수_3은_내일_받으면_slot이_3이다()
+    {
+        // 준비: 받은 총 일수 3에 깨진 날짜로 복원한다.
+        Attendance attendance = Attendance.Restore(3, LastClaimDate.Broken, Today, out _);
+
+        // 실행: 내일 받는다.
+        attendance.TryClaim(Tomorrow, out int slot);
+
+        // 확인: 4일차(칸 3)여야 한다.
+        Assert.That(slot, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 깨진_날짜로_복원한_받은_총_일수_7은_내일_받으면_slot이_0이다()
+    {
+        // 준비: 받은 총 일수 7에 깨진 날짜로 복원한다.
+        Attendance attendance = Attendance.Restore(7, LastClaimDate.Broken, Today, out _);
+
+        // 실행: 내일 받는다.
+        attendance.TryClaim(Tomorrow, out int slot);
+
+        // 확인: 1일차(칸 0)여야 한다.
+        Assert.That(slot, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void Restore는_오늘이_15시_30분이어도_고친_Date가_0시_0분_0초다()
+    {
+        // 준비: 시각이 낀 오늘을 정한다.
+        DateTime now = new DateTime(2026, 12, 8, 15, 30, 0);
+
+        // 실행: 깨진 날짜로 복원한다.
+        Attendance attendance = Attendance.Restore(3, LastClaimDate.Broken, now, out _);
+
+        // 확인: 시각이 버려진 00:00:00이어야 한다.
+        Assert.That(attendance.LastClaimDate.Date, Is.EqualTo(new DateTime(2026, 12, 8)));
+    }
+
+    [Test]
+    public void Restore는_받은_총_일수가_마이너스_1이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 실행·확인: 음수로 복원하면 ArgumentOutOfRangeException을 던져야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => Attendance.Restore(-1, LastClaimDate.Broken, Today, out _));
+    }
+
+    [Test]
+    public void Broken을_직접_넣은_복원_생성자_출석은_오늘_CanClaim이_false다()
+    {
+        // 준비: 복원 생성자에 Broken을 직접 넣는다.
+        Attendance attendance = new Attendance(3, LastClaimDate.Broken);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
 }

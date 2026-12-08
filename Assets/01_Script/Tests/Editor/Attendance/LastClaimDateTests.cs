@@ -99,4 +99,41 @@ public class LastClaimDateTests
         // 실행·확인: 날짜를 읽으면 InvalidOperationException을 던져야 한다.
         Assert.Throws<InvalidOperationException>(() => _ = lastClaimDate.Date);
     }
+
+    [Test]
+    public void Broken의_IsBroken은_true다()
+    {
+        // 준비: "깨짐" 상태를 꺼낸다.
+        LastClaimDate lastClaimDate = LastClaimDate.Broken;
+
+        // 실행: 깨졌는지 읽는다.
+        bool isBroken = lastClaimDate.IsBroken;
+
+        // 확인: 깨짐이어야 한다.
+        Assert.That(isBroken, Is.True);
+    }
+
+    [Test]
+    public void Broken에서_Date를_읽으면_InvalidOperationException을_던진다()
+    {
+        // 준비: "깨짐" 상태를 꺼낸다.
+        LastClaimDate lastClaimDate = LastClaimDate.Broken;
+
+        // 실행·확인: 날짜를 읽으면 InvalidOperationException을 던져야 한다.
+        Assert.Throws<InvalidOperationException>(() => _ = lastClaimDate.Date);
+    }
+
+    [Test]
+    public void Broken과_None은_다르다()
+    {
+        // 준비: "깨짐"과 "없음"을 꺼낸다.
+        LastClaimDate broken = LastClaimDate.Broken;
+        LastClaimDate none = LastClaimDate.None;
+
+        // 실행: 두 값을 비교한다.
+        bool equal = broken.Equals(none);
+
+        // 확인: 달라야 한다.
+        Assert.That(equal, Is.False);
+    }
 }

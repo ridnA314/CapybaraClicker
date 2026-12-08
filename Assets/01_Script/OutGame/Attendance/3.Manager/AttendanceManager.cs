@@ -65,8 +65,14 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 그 이메일로 저장소를 만든다.
         _repository = new PlayerPrefsAttendanceRepository(email);
 
-        // 저장된 받은 총 일수와 마지막 수령 날짜로 출석을 복원한다.
-        _attendance = new Attendance(_repository.LoadClaimedCount(), _repository.LoadLastClaimDate());
+        // 저장된 받은 총 일수와 마지막 수령 날짜로 출석을 복원한다. 날짜가 깨졌으면 오늘로 고친다.
+        _attendance = Attendance.Restore(_repository.LoadClaimedCount(), _repository.LoadLastClaimDate(), Today, out bool repaired);
+
+        // 고친 날짜는 바로 저장한다.
+        if (repaired)
+        {
+            _repository.SaveLastClaimDate(_attendance.LastClaimDate.Date);
+        }
 
         // 앱 복귀 때 비교할 지난번 판정을 계산해 둔다.
         _canClaim = _attendance.CanClaim(Today);
