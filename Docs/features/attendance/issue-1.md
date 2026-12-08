@@ -181,35 +181,35 @@ public class UI_AttendanceButton : MonoBehaviour
 "올바른 표"는 확정 보상 표 7칸이다: 젬 10 / 젬 20 / 골드 1,000,000 / 젬 50 / 젬 100 / 젬 500 / 젬 1,000.
 
 ### 정상
-- [ ] [정상] `AttendanceRewardSpec` 생성자 — (골드, 100)으로 만들면 `CurrencyType`은 골드, `Amount`는 100이다
-- [ ] [정상] `Attendance.SlotCount` — 읽으면 7이다
-- [ ] [정상] `AttendanceRewardTable.Validate` — 올바른 표이면 빈 목록을 돌려준다
-- [ ] [정상] `AttendanceRewardTable` 생성자 — 올바른 표이면 예외 없이 만들어진다
-- [ ] [정상] `AttendanceRewardTable.GetReward` — 올바른 표에서 칸 0이면 젬 10이다
-- [ ] [정상] `AttendanceRewardTable.GetReward` — 올바른 표에서 칸 2이면 골드 1,000,000이다
+- [x] [정상] `AttendanceRewardSpec` 생성자 — (골드, 100)으로 만들면 `CurrencyType`은 골드, `Amount`는 100이다
+- [x] [정상] `Attendance.SlotCount` — 읽으면 7이다
+- [x] [정상] `AttendanceRewardTable.Validate` — 올바른 표이면 빈 목록을 돌려준다
+- [x] [정상] `AttendanceRewardTable` 생성자 — 올바른 표이면 예외 없이 만들어진다
+- [x] [정상] `AttendanceRewardTable.GetReward` — 올바른 표에서 칸 0이면 젬 10이다
+- [x] [정상] `AttendanceRewardTable.GetReward` — 올바른 표에서 칸 2이면 골드 1,000,000이다
 
 ### 경계
-- [ ] [경계] `AttendanceRewardTable.GetReward` — 올바른 표에서 마지막 칸 6이면 젬 1,000이다
-- [ ] [경계] `AttendanceRewardTable.GetReward` — 칸 번호가 `SlotCount`(7)이면 `ArgumentOutOfRangeException`을 던진다
-- [ ] [경계] `AttendanceRewardTable.Validate` — 칸이 6개이면 "칸 수" 항목 하나를 돌려준다
-- [ ] [경계] `AttendanceRewardTable.Validate` — 칸이 8개이면 "칸 수" 항목 하나를 돌려준다
-- [ ] [경계] `AttendanceRewardTable.Validate` — 빈 목록이면 "칸 수" 항목 하나를 돌려준다
-- [ ] [경계] `AttendanceRewardTable.Validate` — 3일차 수량이 0이면 "3일차 수량" 항목 하나를 돌려준다
-- [ ] [경계] `AttendanceRewardTable.Validate` — 모든 칸의 수량이 1이면 빈 목록을 돌려준다
-- [ ] [경계] `AttendanceRewardTable.Validate` — 3일차 재화 종류가 `CurrencyType.Count`이면 "3일차 재화 종류" 항목 하나를 돌려준다
+- [x] [경계] `AttendanceRewardTable.GetReward` — 올바른 표에서 마지막 칸 6이면 젬 1,000이다
+- [x] [경계] `AttendanceRewardTable.GetReward` — 칸 번호가 `SlotCount`(7)이면 `ArgumentOutOfRangeException`을 던진다
+- [x] [경계] `AttendanceRewardTable.Validate` — 칸이 6개이면 "칸 수" 항목 하나를 돌려준다
+- [x] [경계] `AttendanceRewardTable.Validate` — 칸이 8개이면 "칸 수" 항목 하나를 돌려준다
+- [x] [경계] `AttendanceRewardTable.Validate` — 빈 목록이면 "칸 수" 항목 하나를 돌려준다
+- [x] [경계] `AttendanceRewardTable.Validate` — 3일차 수량이 0이면 "3일차 수량" 항목 하나를 돌려준다
+- [x] [경계] `AttendanceRewardTable.Validate` — 모든 칸의 수량이 1이면 빈 목록을 돌려준다
+- [x] [경계] `AttendanceRewardTable.Validate` — 3일차 재화 종류가 `CurrencyType.Count`이면 "3일차 재화 종류" 항목 하나를 돌려준다
 
 ### 예외
-- [ ] [예외] `AttendanceRewardTable.Validate` — `null`이면 `ArgumentNullException`을 던진다
-- [ ] [예외] `AttendanceRewardTable.Validate` — 3일차 칸이 `null`이면 "3일차 칸이 비어 있음" 항목 하나를 돌려준다
-- [ ] [예외] `AttendanceRewardTable.Validate` — 3일차 수량이 음수이면 "3일차 수량" 항목 하나를 돌려준다
-- [ ] [예외] `AttendanceRewardTable.Validate` — 3일차 수량이 NaN이면 "3일차 수량" 항목 하나를 돌려준다
-- [ ] [예외] `AttendanceRewardTable.Validate` — 3일차 수량이 무한대이면 "3일차 수량" 항목 하나를 돌려준다
-- [ ] [예외] `AttendanceRewardTable.Validate` — 3일차 재화 종류가 `(CurrencyType)(-1)`이면 "3일차 재화 종류" 항목 하나를 돌려준다
-- [ ] [예외] `AttendanceRewardTable.Validate` — 칸이 6개이고 3일차 수량이 0이면 "칸 수"와 "3일차 수량" 두 항목을 모두 돌려준다
-- [ ] [예외] `AttendanceRewardTable` 생성자 — `null`이면 `ArgumentNullException`을 던진다
-- [ ] [예외] `AttendanceRewardTable` 생성자 — 칸이 6개이면 `ArgumentException`을 던진다
-- [ ] [예외] `AttendanceRewardTable` 생성자 — 칸이 6개이고 3일차 수량이 0이면 `ArgumentException` 메시지에 두 항목이 모두 들어 있다
-- [ ] [예외] `AttendanceRewardTable.GetReward` — 칸 번호가 -1이면 `ArgumentOutOfRangeException`을 던진다
+- [x] [예외] `AttendanceRewardTable.Validate` — `null`이면 `ArgumentNullException`을 던진다
+- [x] [예외] `AttendanceRewardTable.Validate` — 3일차 칸이 `null`이면 "3일차 칸이 비어 있음" 항목 하나를 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 3일차 수량이 음수이면 "3일차 수량" 항목 하나를 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 3일차 수량이 NaN이면 "3일차 수량" 항목 하나를 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 3일차 수량이 무한대이면 "3일차 수량" 항목 하나를 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 3일차 재화 종류가 `(CurrencyType)(-1)`이면 "3일차 재화 종류" 항목 하나를 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 칸이 6개이고 3일차 수량이 0이면 "칸 수"와 "3일차 수량" 두 항목을 모두 돌려준다
+- [x] [예외] `AttendanceRewardTable` 생성자 — `null`이면 `ArgumentNullException`을 던진다
+- [x] [예외] `AttendanceRewardTable` 생성자 — 칸이 6개이면 `ArgumentException`을 던진다
+- [x] [예외] `AttendanceRewardTable` 생성자 — 칸이 6개이고 3일차 수량이 0이면 `ArgumentException` 메시지에 두 항목이 모두 들어 있다
+- [x] [예외] `AttendanceRewardTable.GetReward` — 칸 번호가 -1이면 `ArgumentOutOfRangeException`을 던진다
 
 ### 완료 조건 대조
 
