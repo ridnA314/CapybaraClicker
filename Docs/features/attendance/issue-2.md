@@ -283,11 +283,11 @@ public class UI_AttendancePopup : MonoBehaviour
 
 테스트 시나리오가 아니다. 구현이 끝난 뒤 Unity Editor의 Play로 확인한다.
 
-- [ ] Given 받지 않은 상태의 출석 팝업, When 팝업을 열면, Then 1일차 칸이 Ready로 보이고 `ClaimButton`이 켜져 있으며 `MessageText`는 "오늘 출석 보상을 받으세요."다.
-- [ ] Given 1일차가 Ready인 팝업, When `ClaimButton`을 누르면, Then 젬이 10 늘어 HUD의 `GemPill`에 반영되고, 1일차 칸이 Done이 되고, 버튼이 꺼지고, `MessageText`가 "내일 다시 오세요."로 바뀐다.
-- [ ] Given 오늘 받은 뒤 팝업을 닫았다가, When 다시 열면, Then 1일차는 Done이고 버튼은 꺼져 있다.
-- [ ] Given 받지 않고 팝업을 닫은 상태, When 다시 열면, Then 1일차는 여전히 Ready이고 받을 수 있다.
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 받지 않은 상태의 출석 팝업, When 팝업을 열면, Then 1일차 칸이 Ready로 보이고 `ClaimButton`이 켜져 있으며 `MessageText`는 "오늘 출석 보상을 받으세요."다.
+- [x] Given 1일차가 Ready인 팝업, When `ClaimButton`을 누르면, Then 젬이 10 늘어 HUD의 `GemPill`에 반영되고, 1일차 칸이 Done이 되고, 버튼이 꺼지고, `MessageText`가 "내일 다시 오세요."로 바뀐다.
+- [x] Given 오늘 받은 뒤 팝업을 닫았다가, When 다시 열면, Then 1일차는 Done이고 버튼은 꺼져 있다.
+- [x] Given 받지 않고 팝업을 닫은 상태, When 다시 열면, Then 1일차는 여전히 Ready이고 받을 수 있다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ## 자율 루프 결과
 
@@ -296,39 +296,52 @@ public class UI_AttendancePopup : MonoBehaviour
 | 시나리오 | OK | 정상 15 / 경계 8 / 예외 7, 이미 동작 0 |
 | Red | OK | 새 테스트 30: 구현 없음 30, 아직 안 함 0, 이미 동작 0 |
 | Green | OK | 1번째 시도, 90/90 통과 |
-| 검증 | OK | EditMode 완료 조건 6/6 충족 |
-| Refactor | OK | 1개 중 1개, 건너뜀 0 |
+| 화면 연결 | OK | 1바퀴, 스크립트 3 / 에셋 1 |
+| Play 확인 | OK | 통과 5, 재현 불가 0 |
+| 검증 | OK | EditMode 6/6, Play 5/5 충족 |
+| Refactor | OK | Domain 1개 중 1개 (첫 루프), 화면 연결 코드 0개 중 0개, 건너뜀 0 |
 
-### 사람이 Play로 볼 것
+시나리오~Refactor(Domain)는 바뀌기 전 루프로 먼저 돌려 커밋했다 (85cce5e). 그 뒤 바뀐 루프로 화면 연결 → Play 확인 → 검증 → Refactor를 이어서 했다.
 
-`ClaimAttendanceUseCase`, `AttendanceManager.TryClaim`·`OnAttendanceChanged`, `UI_AttendancePopup`의 `ClaimButton`·`MessageText` 처리가 아직 없다. 아래 조건은 모두 화면 연결(사이클 4단계)을 사람이 한 뒤에 확인한다.
+### 에이전트가 Play로 확인한 것
 
-- [ ] Given 받지 않은 상태의 출석 팝업, When 팝업을 열면, Then 1일차 칸이 Ready로 보이고 `ClaimButton`이 켜져 있으며 `MessageText`는 "오늘 출석 보상을 받으세요."다.
-  - 볼 것: LoginScene에서 로그인 → GameScene HUD의 AttendanceButton으로 팝업을 연다 → 1일차 칸에 ReadyBg와 Highlight가 켜지고, ClaimButton이 눌릴 수 있고, MessageText가 "오늘 출석 보상을 받으세요."다. 2~7일차는 Wait 모양이다.
-  - 코드: 아직 없음 (화면 연결 필요)
-- [ ] Given 1일차가 Ready인 팝업, When `ClaimButton`을 누르면, Then 젬이 10 늘어 HUD의 `GemPill`에 반영되고, 1일차 칸이 Done이 되고, 버튼이 꺼지고, `MessageText`가 "내일 다시 오세요."로 바뀐다.
-  - 볼 것: 팝업을 열기 전 GemPill의 젬 수를 적어 둔다 → ClaimButton을 누른다 → GemPill이 10 늘고, 1일차 칸에 DoneCover와 Check가 켜지고, ClaimButton이 꺼지고, MessageText가 "내일 다시 오세요."로 바뀐다.
-  - 코드: 아직 없음 (화면 연결 필요)
-- [ ] Given 오늘 받은 뒤 팝업을 닫았다가, When 다시 열면, Then 1일차는 Done이고 버튼은 꺼져 있다.
-  - 볼 것: 받은 뒤 CloseButton으로 닫고 AttendanceButton으로 다시 연다 → 1일차가 Done이고 ClaimButton이 꺼져 있다. 이 이슈는 저장하지 않으므로 Play를 다시 시작하면 처음 상태로 돌아가는 것이 정상이다.
-  - 코드: 아직 없음 (화면 연결 필요)
-- [ ] Given 받지 않고 팝업을 닫은 상태, When 다시 열면, Then 1일차는 여전히 Ready이고 받을 수 있다.
-  - 볼 것: 받지 않고 CloseButton으로 닫은 뒤 다시 연다 → 1일차가 Ready, ClaimButton이 켜져 있고, MessageText가 "오늘 출석 보상을 받으세요."다.
-  - 코드: 아직 없음 (화면 연결 필요)
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
-  - 볼 것: Unity Editor Console에 컴파일 오류가 없다. (EditMode 90/90 통과는 도메인 코드가 컴파일된다는 간접 근거다.)
-  - 코드: Manager·UseCase·UI는 아직 고치지 않음 (화면 연결 뒤 다시 확인)
+- [x] Given 받지 않은 상태의 출석 팝업, When 팝업을 열면, Then 1일차 칸이 Ready로 보이고 `ClaimButton`이 켜져 있으며 `MessageText`는 "오늘 출석 보상을 받으세요."다.
+  - 본 값: Slot1 Ready(Highlight 활성, Check 비활성), Slot2~7 Wait, ClaimButton.interactable = true, MessageText = "오늘 출석 보상을 받으세요."
+  - 화면: Recordings/tdd-auto-loop/attendance-issue-2/1.png (git에 올리지 않음)
+- [x] Given 1일차가 Ready인 팝업, When `ClaimButton`을 누르면, Then 젬이 10 늘어 HUD의 `GemPill`에 반영되고, 1일차 칸이 Done이 되고, 버튼이 꺼지고, `MessageText`가 "내일 다시 오세요."로 바뀐다.
+  - 본 값: Gem 0 → 10, GemPill "0" → "10", Slot1 Done(Check 활성), ClaimButton.interactable = false, MessageText = "내일 다시 오세요."
+  - 화면: Recordings/tdd-auto-loop/attendance-issue-2/2.png (git에 올리지 않음)
+- [x] Given 오늘 받은 뒤 팝업을 닫았다가, When 다시 열면, Then 1일차는 Done이고 버튼은 꺼져 있다.
+  - 본 값: 다시 연 팝업에서 Slot1 Done, ClaimButton.interactable = false, Gem 10 그대로
+  - 화면: Recordings/tdd-auto-loop/attendance-issue-2/3.png (git에 올리지 않음)
+- [x] Given 받지 않고 팝업을 닫은 상태, When 다시 열면, Then 1일차는 여전히 Ready이고 받을 수 있다.
+  - 본 값: 다시 연 팝업에서 Slot1 Ready, ClaimButton.interactable = true, 이어서 누르니 Gem 0 → 10, Slot1 Done
+  - 화면: Recordings/tdd-auto-loop/attendance-issue-2/4.png (git에 올리지 않음)
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+  - 본 값: Console errors 0, scriptCompilationFailed = false
+  - 화면: Recordings/tdd-auto-loop/attendance-issue-2/5.png (git에 올리지 않음)
+
+### 사람이 기기로 볼 것
+
+없음
 
 ### 더 생각해 볼 시나리오 (검증 제안)
 
 - [ ] [정상] LastClaimDate.Equals(object) — 같은 날짜로 만든 LastClaimDate를 object로 넣으면 true고, null이나 다른 타입이면 false다 (현재 NotImplementedException 스텁)
 - [ ] [정상] LastClaimDate.GetHashCode — 같은 날 다른 시각으로 만든 두 값의 해시가 같다 (현재 NotImplementedException 스텁)
-- [ ] [정상] LastClaimDate.operator == / != — 같은 날은 ==이 true고 !=이 false이며, None과 From(날짜)는 서로 다르다 (현재 NotImplementedException 스텁)
+- [ ] [정상] LastClaimDate.operator ==, != — 같은 날은 ==이 true고 !=이 false이며, None과 From(날짜)는 서로 다르다 (현재 NotImplementedException 스텁)
 - [ ] [경계] LastClaimDate.Equals — None과 From(DateTime.MinValue)는 다르다 (_hasValue 비교 확인)
-- [ ] [경계] Attendance.CanClaim — 어제 받았으면 오늘 true다 (이슈 3 완료 조건이지만 같은 날 판정이 반대로 짜이지 않았는지 확인)
-- [ ] [경계] Attendance.GetSlotState — 칸 번호가 int.MinValue·int.MaxValue이면 ArgumentOutOfRangeException을 던진다
-- [ ] [예외] Attendance.TryClaim — 실패한 호출 뒤 NextSlot과 GetSlotState(0, 오늘)가 그대로 Done이다 (ClaimedCount·LastClaimDate 외 파생값도 불변)
+- [ ] [경계] Attendance.GetSlotState — 칸 번호가 int.MinValue, int.MaxValue이면 ArgumentOutOfRangeException을 던진다
+- [ ] [예외] Attendance.TryClaim — 같은 날 실패한 호출 뒤에도 NextSlot은 1이고 GetSlotState(0, 오늘)는 Done이다
+- [ ] [경계] Attendance.CanClaim — 어제 받았으면 오늘 true다 (이슈 3 범위. 같은 날 판정이 반대로 짜이지 않았는지 확인)
 
 ### 범위 밖에서 찾은 것 (Refactor)
 
-- LastClaimDate의 Equals(object)·GetHashCode·operator ==·operator != 가 아직 NotImplementedException을 던지는 스텁이다 (구현하면 새 동작이 되므로 리팩터에서 고치지 않음)
+- LastClaimDate의 Equals(object)·GetHashCode·operator ==·operator != 는 아직 NotImplementedException 스텁이다. 구현하면 새 동작이 된다.
+- UI_AttendancePopup.Refresh는 _slots·_claimButton·_messageText가 비어 있으면 NullReferenceException을 던진다. Awake는 Debug.LogError만 남기므로, 막으려면 새 null 검사가 필요하다 (새 동작).
+- UI_AttendancePopup의 ReadyMessage·DoneMessage 문구가 코드에 const로 있다. 기획 값이 코드에 있음 (1절 시그니처에서 승인된 형태라 그대로 둠).
+
+### Play가 남긴 것
+
+- 되돌린 파일: 없음
+- 테스트 계정: autoloop-20261208152529@test.com, autoloop-20261208152640@test.com (Editor PlayerPrefs에 남음)
