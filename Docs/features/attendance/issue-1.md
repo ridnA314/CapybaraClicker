@@ -225,9 +225,9 @@ public class UI_AttendanceButton : MonoBehaviour
 
 테스트 시나리오가 아니다. 구현이 끝난 뒤 Unity Editor의 Play로 확인한다.
 
-- [ ] Given 로그인한 뒤 GameScene, When HUD의 `AttendanceButton`을 누르면, Then 출석 팝업이 열린다.
-- [ ] Given 열린 출석 팝업, When 화면을 보면, Then 7칸에 "1일차"~"7일차"와 보상 표의 재화 아이콘·수량이 보인다. 3일차는 골드 아이콘에 **1.00M**, 나머지는 젬 아이콘이다. (`issues.md`에는 아직 "1,000,000"으로 적혀 있다. 시그니처 승인 때 "1.00M"으로 정했다)
-- [ ] Given 열린 출석 팝업, When 화면을 보면, Then 7칸 모두 Wait 상태다 (Ready·Done 표시가 꺼져 있다).
-- [ ] Given 열린 출석 팝업, When `CloseButton`을 누르면, Then 팝업이 닫힌다.
-- [ ] Given `AttendanceManager`에 보상 표가 연결되지 않은 GameScene, When Play를 누르면, Then Console에 무엇이 잘못됐는지 적힌 예외가 남는다.
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 로그인한 뒤 GameScene, When HUD의 `AttendanceButton`을 누르면, Then 출석 팝업이 열린다.
+- [x] Given 열린 출석 팝업, When 화면을 보면, Then 7칸에 "1일차"~"7일차"와 보상 표의 재화 아이콘·수량이 보인다. 3일차는 골드 아이콘에 **1.00M**, 나머지는 젬 아이콘이다. (`issues.md`에는 아직 "1,000,000"으로 적혀 있다. 시그니처 승인 때 "1.00M"으로 정했다)
+- [x] Given 열린 출석 팝업, When 화면을 보면, Then 7칸 모두 Wait 상태다 (Ready·Done 표시가 꺼져 있다).
+- [x] Given 열린 출석 팝업, When `CloseButton`을 누르면, Then 팝업이 닫힌다.
+- [x] Given `AttendanceManager`에 보상 표가 연결되지 않은 GameScene, When Play를 누르면, Then Console에 무엇이 잘못됐는지 적힌 예외가 남는다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
