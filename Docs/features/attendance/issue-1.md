@@ -175,7 +175,7 @@ public class UI_AttendanceButton : MonoBehaviour
 ## 2. 테스트 시나리오 (승인됨)
 
 테스트 파일
-- `Assets/01_Script/Tests/Editor/Attendance/AttendanceRewardTableTests.cs`: `AttendanceRewardSpec`, `AttendanceRewardTable`
+- `Assets/01_Script/Tests/Editor/Attendance/AttendanceRewardTableTests.cs`: `AttendanceRewardSpec`, `AttendanceRewardTable`, `AttendanceRewardTableSO`(보상 표 에셋)
 - `Assets/01_Script/Tests/Editor/Attendance/AttendanceTests.cs`: `Attendance.SlotCount`
 
 "올바른 표"는 확정 보상 표 7칸이다: 젬 10 / 젬 20 / 골드 1,000,000 / 젬 50 / 젬 100 / 젬 500 / 젬 1,000.
@@ -187,6 +187,8 @@ public class UI_AttendanceButton : MonoBehaviour
 - [x] [정상] `AttendanceRewardTable` 생성자 — 올바른 표이면 예외 없이 만들어진다
 - [x] [정상] `AttendanceRewardTable.GetReward` — 올바른 표에서 칸 0이면 젬 10이다
 - [x] [정상] `AttendanceRewardTable.GetReward` — 올바른 표에서 칸 2이면 골드 1,000,000이다
+- [x] [정상] `AttendanceRewardTable.GetReward` — 생성자로 만든 뒤 원본 목록의 3일차 칸을 바꿔도 만들 때의 값을 돌려준다
+- [x] [정상] `AttendanceRewardTable.Validate` — `07_Data`의 보상 표 에셋을 검사하면 빈 목록을 돌려준다
 
 ### 경계
 - [x] [경계] `AttendanceRewardTable.GetReward` — 올바른 표에서 마지막 칸 6이면 젬 1,000이다
@@ -197,6 +199,8 @@ public class UI_AttendanceButton : MonoBehaviour
 - [x] [경계] `AttendanceRewardTable.Validate` — 3일차 수량이 0이면 "3일차 수량" 항목 하나를 돌려준다
 - [x] [경계] `AttendanceRewardTable.Validate` — 모든 칸의 수량이 1이면 빈 목록을 돌려준다
 - [x] [경계] `AttendanceRewardTable.Validate` — 3일차 재화 종류가 `CurrencyType.Count`이면 "3일차 재화 종류" 항목 하나를 돌려준다
+- [x] [경계] `AttendanceRewardTable.Validate` — 1일차 수량이 0이면 "1일차 수량" 항목 하나를 돌려준다
+- [x] [경계] `AttendanceRewardTable.Validate` — 7일차 수량이 0이면 "7일차 수량" 항목 하나를 돌려준다
 
 ### 예외
 - [x] [예외] `AttendanceRewardTable.Validate` — `null`이면 `ArgumentNullException`을 던진다
@@ -210,6 +214,10 @@ public class UI_AttendanceButton : MonoBehaviour
 - [x] [예외] `AttendanceRewardTable` 생성자 — 칸이 6개이면 `ArgumentException`을 던진다
 - [x] [예외] `AttendanceRewardTable` 생성자 — 칸이 6개이고 3일차 수량이 0이면 `ArgumentException` 메시지에 두 항목이 모두 들어 있다
 - [x] [예외] `AttendanceRewardTable.GetReward` — 칸 번호가 -1이면 `ArgumentOutOfRangeException`을 던진다
+- [x] [예외] `AttendanceRewardTable.Validate` — 3일차 수량이 음의 무한대이면 "3일차 수량" 항목 하나를 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 3일차 재화 종류와 수량이 모두 잘못되면 "3일차 재화 종류"와 "3일차 수량" 두 항목을 모두 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 2일차 수량이 0이고 5일차 재화 종류가 `CurrencyType.Count`이면 "2일차 수량"과 "5일차 재화 종류" 두 항목을 모두 돌려준다
+- [x] [예외] `AttendanceRewardTable.Validate` — 칸이 6개이고 3일차 칸이 `null`이면 "칸 수"와 "3일차 칸이 비어 있음" 두 항목을 모두 돌려준다
 
 ### 완료 조건 대조
 
@@ -217,9 +225,11 @@ public class UI_AttendanceButton : MonoBehaviour
 | --- | --- |
 | Given 7칸이 모두 올바른 보상 표, When 표를 검사하면, Then 잘못된 항목이 없다. | [정상] `Validate` — 올바른 표이면 빈 목록 |
 | Given 칸이 6개인 보상 표, When 표를 검사하면, Then 칸 수가 `SlotCount`와 다르다고 알린다. | [경계] `Validate` — 칸이 6개이면 "칸 수" 항목 하나 |
-| Given 수량이 0인 칸이 있는 보상 표, When 표를 검사하면, Then 그 칸의 수량이 잘못됐다고 알린다. | [경계] `Validate` — 3일차 수량이 0이면 "3일차 수량" 항목 하나 |
+| Given 수량이 0인 칸이 있는 보상 표, When 표를 검사하면, Then 그 칸의 수량이 잘못됐다고 알린다. | [경계] `Validate` — 3일차 수량이 0이면 "3일차 수량" 항목 하나 / [경계] 1일차·7일차 수량 0 / [예외] 음의 무한대 |
 | Given 정의되지 않은 재화 종류가 있는 보상 표, When 표를 검사하면, Then 그 칸의 재화 종류가 잘못됐다고 알린다. | [경계] `Validate` — 재화 종류가 `Count` / [예외] `Validate` — 재화 종류가 `-1` |
-| Given 칸 수와 수량이 함께 잘못된 보상 표, When 표를 검사하면, Then 잘못된 항목을 모두 함께 알린다. | [예외] `Validate` — 칸 6개 + 3일차 수량 0이면 두 항목 / [예외] 생성자 — 메시지에 두 항목 |
+| Given 칸 수와 수량이 함께 잘못된 보상 표, When 표를 검사하면, Then 잘못된 항목을 모두 함께 알린다. | [예외] `Validate` — 칸 6개 + 3일차 수량 0이면 두 항목 / [예외] 생성자 — 메시지에 두 항목 / [예외] 한 칸의 재화 종류+수량 / [예외] 2일차 수량+5일차 재화 종류 / [예외] 칸 6개+3일차 `null` |
+
+완료 조건에 직접 대응하지 않고 더한 시나리오: [정상] 원본 목록을 바꿔도 만들 때의 값 (표가 입력을 복사해 담는지), [정상] 보상 표 에셋 검사 (`07_Data` 기획 값이 깨지지 않았는지).
 
 ## 3. Play로 확인
 
