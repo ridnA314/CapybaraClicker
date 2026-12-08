@@ -25,23 +25,30 @@ public sealed class AttendanceRewardTable
             errors.Add($"칸 수가 {Attendance.SlotCount}개가 아닙니다: {rewards.Count}개");
         }
 
-        // 칸마다 비어 있거나, 재화 종류가 정의되지 않았거나, 수량이 0 이하·NaN·무한대이면 몇 일차인지 적는다.
+        // 칸마다 잘못된 곳을 몇 일차인지와 함께 적는다.
         for (int i = 0; i < rewards.Count; i++)
         {
-            if (rewards[i] == null)
+            // 칸 번호는 0부터라 1을 더해 일차로 적는다.
+            AttendanceRewardSpec reward = rewards[i];
+            int day = i + 1;
+
+            // 칸이 비어 있으면 나머지는 볼 수 없으니 다음 칸으로 넘어간다.
+            if (reward == null)
             {
-                errors.Add($"{i + 1}일차 칸이 비어 있습니다.");
+                errors.Add($"{day}일차 칸이 비어 있습니다.");
                 continue;
             }
 
-            if (rewards[i].CurrencyType < 0 || rewards[i].CurrencyType >= CurrencyType.Count)
+            // 재화 종류가 enum에 정의된 값(Count 제외)이 아니면 적는다.
+            if (reward.CurrencyType < 0 || reward.CurrencyType >= CurrencyType.Count)
             {
-                errors.Add($"{i + 1}일차 재화 종류가 정의되지 않았습니다: {rewards[i].CurrencyType}");
+                errors.Add($"{day}일차 재화 종류가 정의되지 않았습니다: {reward.CurrencyType}");
             }
 
-            if (double.IsNaN(rewards[i].Amount) || double.IsInfinity(rewards[i].Amount) || rewards[i].Amount <= 0)
+            // 수량이 0 이하이거나 NaN·무한대이면 적는다.
+            if (double.IsNaN(reward.Amount) || double.IsInfinity(reward.Amount) || reward.Amount <= 0)
             {
-                errors.Add($"{i + 1}일차 수량은 0보다 큰 유한한 수여야 합니다: {rewards[i].Amount}");
+                errors.Add($"{day}일차 수량은 0보다 큰 유한한 수여야 합니다: {reward.Amount}");
             }
         }
 
@@ -52,13 +59,7 @@ public sealed class AttendanceRewardTable
     // 표를 검사하고, 잘못된 곳이 있으면 모두 적어 예외를 던진다.
     public AttendanceRewardTable(IReadOnlyList<AttendanceRewardSpec> rewards)
     {
-        // 표가 비어 있으면 만들 수 없다.
-        if (rewards == null)
-        {
-            throw new ArgumentNullException(nameof(rewards), "출석 보상 표가 비어 있습니다.");
-        }
-
-        // 표를 검사해 잘못된 곳이 있으면 모두 적어 예외를 던진다.
+        // 표를 검사해 잘못된 곳이 있으면 모두 적어 예외를 던진다. 표가 null이면 Validate가 ArgumentNullException을 던진다.
         IReadOnlyList<string> errors = Validate(rewards);
         if (errors.Count > 0)
         {
