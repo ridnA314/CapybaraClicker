@@ -17,10 +17,12 @@ public class AttendanceRewardSpec
     // 테스트에서 값을 정해 만들 때 쓰는 생성자. 검사는 하지 않는다.
     public AttendanceRewardSpec(CurrencyType currencyType, double amount)
     {
-        throw new NotImplementedException();
+        // 받은 값을 그대로 칸에 넣는다.
+        _currencyType = currencyType;
+        _amount = amount;
     }
 
-    public CurrencyType CurrencyType => throw new NotImplementedException();
+    public CurrencyType CurrencyType => _currencyType;
 
-    public double Amount => throw new NotImplementedException();
+    public double Amount => _amount;
 }
