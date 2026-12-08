@@ -16,6 +16,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 지금 출석 상태. 상태를 바꾸는 곳은 이 Manager뿐이다.
     private Attendance _attendance;
 
+    // 마지막으로 계산해 둔 "오늘 받을 수 있는지". 앱 복귀 때 다시 계산한 값과 비교한다.
+    private bool _canClaim;
+
     // 받은 총 일수와 마지막 수령 날짜를 저장하고 불러오는 저장소. 만든 뒤에는 약속 타입으로만 든다.
     private IAttendanceRepository _repository;
 
@@ -55,6 +58,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
             // 씬이 바뀌기 전 한 프레임 동안 화면이 읽을 수 있게 저장소 없이 한 번도 받지 않은 출석을 만든다.
             _attendance = new Attendance();
+            _canClaim = _attendance.CanClaim(Today);
             return;
         }
 
@@ -63,6 +67,32 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 저장된 받은 총 일수와 마지막 수령 날짜로 출석을 복원한다.
         _attendance = new Attendance(_repository.LoadClaimedCount(), _repository.LoadLastClaimDate());
+
+        // 앱 복귀 때 비교할 지난번 판정을 계산해 둔다.
+        _canClaim = _attendance.CanClaim(Today);
+    }
+
+    // 앱이 백그라운드에서 돌아오면 오늘 받을 수 있는지 다시 계산하고, 이전과 달라졌을 때만 OnAttendanceChanged를 한 번 낸다.
+    private void OnApplicationPause(bool pause)
+    {
+        // 백그라운드로 갈 때나 아직 복원 전이면 아무것도 하지 않는다.
+        if (pause || _attendance == null)
+        {
+            return;
+        }
+
+        // 오늘 날짜로 받을 수 있는지 다시 계산한다.
+        bool canClaim = _attendance.CanClaim(Today);
+
+        // 이전 판정과 같으면 알리지 않는다.
+        if (canClaim == _canClaim)
+        {
+            return;
+        }
+
+        // 새 판정을 기억하고 구독자에게 한 번 알린다.
+        _canClaim = canClaim;
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 
     // 칸 번호(0부터)의 보상을 돌려준다.
@@ -104,6 +134,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 받은 총 일수를 나중에 저장한다.
         _repository.SaveClaimedCount(_attendance.ClaimedCount);
+
+        // 받은 뒤의 판정을 기억해 복귀 때 헛 이벤트가 나지 않게 한다.
+        _canClaim = _attendance.CanClaim(Today);
 
         // 바뀐 뒤의 출석을 구독자에게 알린다.
         OnAttendanceChanged?.Invoke(_attendance);

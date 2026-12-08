@@ -702,4 +702,86 @@ public class AttendanceTests
         // 확인: 받은 총 일수는 1 그대로여야 한다.
         Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
     }
+
+    [Test]
+    public void 복원_생성자로_1_어제를_만들고_어제_날짜를_넣으면_CanClaim은_false다()
+    {
+        // 준비: (1, 어제)로 복원한 출석을 만든다.
+        Attendance attendance = new Attendance(1, LastClaimDate.From(Yesterday));
+
+        // 실행: 어제 날짜로 받을 수 있는지 본다.
+        bool canClaim = attendance.CanClaim(Yesterday);
+
+        // 확인: 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void 복원_생성자로_1_어제를_만들고_오늘_날짜를_넣으면_CanClaim은_true다()
+    {
+        // 준비: (1, 어제)로 복원한 출석을 만든다.
+        Attendance attendance = new Attendance(1, LastClaimDate.From(Yesterday));
+
+        // 실행: 오늘 날짜로 받을 수 있는지 본다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 있어야 한다.
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 같은_엔티티에_어제_날짜로_false를_얻은_뒤_오늘_날짜를_넣으면_CanClaim은_true다()
+    {
+        // 준비: (1, 어제)로 복원한 출석을 만들고 어제 날짜로 먼저 묻는다.
+        Attendance attendance = new Attendance(1, LastClaimDate.From(Yesterday));
+        attendance.CanClaim(Yesterday);
+
+        // 실행: 같은 엔티티에 오늘 날짜를 넣는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 있어야 한다.
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 같은_엔티티에_오늘_날짜로_true를_얻은_뒤_어제_날짜를_넣어도_CanClaim은_false다()
+    {
+        // 준비: (1, 어제)로 복원한 출석을 만들고 오늘 날짜로 먼저 묻는다.
+        Attendance attendance = new Attendance(1, LastClaimDate.From(Yesterday));
+        attendance.CanClaim(Today);
+
+        // 실행: 같은 엔티티에 어제 날짜를 넣는다.
+        bool canClaim = attendance.CanClaim(Yesterday);
+
+        // 확인: 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void 복원_1_어제는_어제_23시_59분_59초에_false이고_오늘_0시_0분_0초에_true다()
+    {
+        // 준비: (1, 어제)로 복원한 출석을 만든다.
+        Attendance attendance = new Attendance(1, LastClaimDate.From(Yesterday));
+
+        // 실행: 어제 23:59:59와 오늘 00:00:00로 각각 묻는다.
+        bool beforeMidnight = attendance.CanClaim(new DateTime(2026, 12, 7, 23, 59, 59));
+        bool afterMidnight = attendance.CanClaim(new DateTime(2026, 12, 8, 0, 0, 0));
+
+        // 확인: 자정 전은 false, 자정 뒤는 true여야 한다.
+        Assert.That(new[] { beforeMidnight, afterMidnight }, Is.EqualTo(new[] { false, true }));
+    }
+
+    [Test]
+    public void 어제_날짜로_묻기만_해서는_ClaimedCount와_LastClaimDate가_바뀌지_않는다()
+    {
+        // 준비: (1, 어제)로 복원한 출석을 만든다.
+        Attendance attendance = new Attendance(1, LastClaimDate.From(Yesterday));
+
+        // 실행: 어제 날짜로 받을 수 있는지 묻는다.
+        attendance.CanClaim(Yesterday);
+
+        // 확인: 받은 총 일수는 1, 마지막 수령 날짜는 어제 그대로여야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastClaimDate.Date, Is.EqualTo(Yesterday));
+    }
 }
