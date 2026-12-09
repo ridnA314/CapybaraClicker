@@ -70,10 +70,10 @@ public class Fever : IReadOnlyFever
 
 - [ ] Given 29번 누른 GameScene, When 30번째로 누르면, Then 그 클릭의 대미지 숫자와 오른 골드는 클릭 파워의 1배다.
 - [ ] Given 피버가 시작된 상태, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워의 2배로 뜨고 골드도 그만큼 오른다.
-- [ ] Given 피버가 시작된 상태, When 오리가 공격하면, Then 대미지 숫자가 자동 파워의 2배로 뜨고 골드도 그만큼 오른다.
+- [x] Given 피버가 시작된 상태, When 오리가 공격하면, Then 대미지 숫자가 자동 파워의 2배로 뜨고 골드도 그만큼 오른다.
 - [ ] Given 피버가 시작된 상태, When 업그레이드를 하나 사고 카피바라를 누르면, Then 대미지 숫자가 새 클릭 파워의 2배다.
-- [ ] Given 피버 전 충전 중, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워 그대로다.
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 피버 전 충전 중, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워 그대로다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ## 자율 루프 결과
 
@@ -93,10 +93,10 @@ public class Fever : IReadOnlyFever
 
 - [ ] Given 29번 누른 GameScene, When 30번째로 누르면, Then 그 클릭의 대미지 숫자와 오른 골드는 클릭 파워의 1배다.
 - [ ] Given 피버가 시작된 상태, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워의 2배로 뜨고 골드도 그만큼 오른다.
-- [ ] Given 피버가 시작된 상태, When 오리가 공격하면, Then 대미지 숫자가 자동 파워의 2배로 뜨고 골드도 그만큼 오른다.
+- [x] Given 피버가 시작된 상태, When 오리가 공격하면, Then 대미지 숫자가 자동 파워의 2배로 뜨고 골드도 그만큼 오른다.
 - [ ] Given 피버가 시작된 상태, When 업그레이드를 하나 사고 카피바라를 누르면, Then 대미지 숫자가 새 클릭 파워의 2배다.
-- [ ] Given 피버 전 충전 중, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워 그대로다.
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 피버 전 충전 중, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워 그대로다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ### 더 생각해 볼 시나리오 (검증 제안)
 

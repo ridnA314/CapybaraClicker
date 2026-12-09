@@ -87,12 +87,12 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 
 테스트 시나리오가 아니다. 구현이 끝난 뒤 Unity Editor의 Play나 기기 빌드로 확인한다.
 
-- [ ] Given 피버가 시작된 GameScene, When 지켜보면, Then 게이지와 `Percent`가 약 8초 동안 `100%`에서 `0%`로 줄어든다.
-- [ ] Given 피버가 시작된 GameScene, When 약 8초가 지나면, Then 배너가 꺼지고 `Fill`이 원래 스프라이트로 바뀌며 `0%`가 된다.
+- [x] Given 피버가 시작된 GameScene, When 지켜보면, Then 게이지와 `Percent`가 약 8초 동안 `100%`에서 `0%`로 줄어든다.
+- [x] Given 피버가 시작된 GameScene, When 약 8초가 지나면, Then 배너가 꺼지고 `Fill`이 원래 스프라이트로 바뀌며 `0%`가 된다.
 - [ ] Given 피버가 끝난 상태, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워 그대로이고 게이지가 `3%`가 된다.
 - [ ] Given 피버 중, When Editor의 Pause를 눌러 몇 초 기다렸다가 다시 풀면, Then 남은 게이지가 멈췄던 자리에서 이어서 줄어든다.
 - [ ] Given 피버 중 앱을 백그라운드로 보냈다가 돌아온 상태, When 게이지를 보면, Then 내려가기 전의 남은 시간에서 이어서 줄어든다 (기기 빌드에서 확인).
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ## 자율 루프 결과
 
@@ -110,12 +110,12 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 
 에이전트가 Play에서 눌러 보지 못했다. `FeverManager.Update` → `Fever.Tick` → `OnFeverChanged` → `UI_FeverGauge` 경로와 `Time.deltaTime`(게임 시간) 사용은 검증이 코드로 확인했다.
 
-- [ ] Given 피버가 시작된 GameScene, When 지켜보면, Then 게이지와 `Percent`가 약 8초 동안 `100%`에서 `0%`로 줄어든다.
-- [ ] Given 피버가 시작된 GameScene, When 약 8초가 지나면, Then 배너가 꺼지고 `Fill`이 원래 스프라이트로 바뀌며 `0%`가 된다.
+- [x] Given 피버가 시작된 GameScene, When 지켜보면, Then 게이지와 `Percent`가 약 8초 동안 `100%`에서 `0%`로 줄어든다.
+- [x] Given 피버가 시작된 GameScene, When 약 8초가 지나면, Then 배너가 꺼지고 `Fill`이 원래 스프라이트로 바뀌며 `0%`가 된다.
 - [ ] Given 피버가 끝난 상태, When 카피바라를 누르면, Then 대미지 숫자가 클릭 파워 그대로이고 게이지가 `3%`가 된다.
 - [ ] Given 피버 중, When Editor의 Pause를 눌러 몇 초 기다렸다가 다시 풀면, Then 남은 게이지가 멈췄던 자리에서 이어서 줄어든다.
 - [ ] Given 피버 중 앱을 백그라운드로 보냈다가 돌아온 상태, When 게이지를 보면, Then 내려가기 전의 남은 시간에서 이어서 줄어든다. (**기기 빌드에서만 확인할 수 있다.** 피버를 시작해 게이지가 절반쯤일 때 홈 버튼으로 백그라운드에 10초 이상 두었다가 돌아온다)
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ### 더 생각해 볼 시나리오 (검증 제안)
 

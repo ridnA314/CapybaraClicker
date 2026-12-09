@@ -113,7 +113,7 @@ public class UI_FeverGauge : MonoBehaviour
 - [ ] Given 29번 누른 GameScene, When 카피바라를 한 번 더 누르면, Then 「FEVER MODE」 배너가 켜지고 `Fill`이 피버용 스프라이트로 가득 차며 `100%`가 보인다.
 - [ ] Given 피버가 시작된 상태, When 카피바라를 여러 번 누르면, Then 게이지와 `100%`가 바뀌지 않는다.
 - [ ] Given 29번 누른 상태, When 화면을 보면, Then 배너가 꺼져 있고 `Fill`은 원래 스프라이트다.
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ## 자율 루프 결과
 
@@ -134,7 +134,7 @@ public class UI_FeverGauge : MonoBehaviour
 - [ ] Given 29번 누른 GameScene, When 카피바라를 한 번 더 누르면, Then 「FEVER MODE」 배너가 켜지고 `Fill`이 피버용 스프라이트로 가득 차며 `100%`가 보인다.
 - [ ] Given 피버가 시작된 상태, When 카피바라를 여러 번 누르면, Then 게이지와 `100%`가 바뀌지 않는다.
 - [ ] Given 29번 누른 상태, When 화면을 보면, Then 배너가 꺼져 있고 `Fill`은 원래 스프라이트다.
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ### 더 생각해 볼 시나리오 (검증 제안)
 

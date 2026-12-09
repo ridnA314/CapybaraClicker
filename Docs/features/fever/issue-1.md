@@ -167,14 +167,14 @@ public class UI_FeverGauge : MonoBehaviour
 
 테스트 시나리오가 아니다. 구현이 끝난 뒤 Unity Editor의 Play나 기기 빌드로 확인한다.
 
-- [ ] Given 로그인한 뒤 GameScene, When 화면을 보면, Then 상단 바 바로 아래, 카피바라 위에 피버 게이지가 비어 있고 `0%`가 보인다.
-- [ ] Given GameScene, When 카피바라를 한 번 누르면, Then 게이지가 조금 차고 `Percent`가 `3%`가 된다.
-- [ ] Given GameScene, When 카피바라를 15번 누르면, Then 게이지가 절반 차고 `50%`가 보인다.
+- [x] Given 로그인한 뒤 GameScene, When 화면을 보면, Then 상단 바 바로 아래, 카피바라 위에 피버 게이지가 비어 있고 `0%`가 보인다.
+- [x] Given GameScene, When 카피바라를 한 번 누르면, Then 게이지가 조금 차고 `Percent`가 `3%`가 된다.
+- [x] Given GameScene, When 카피바라를 15번 누르면, Then 게이지가 절반 차고 `50%`가 보인다.
 - [ ] Given GameScene, When 카피바라를 누르지 않고 오리가 몇 번 공격할 때까지 기다리면, Then 골드는 오르지만 게이지와 `Percent`는 그대로다.
 - [ ] Given GameScene, When 카피바라 밖의 빈 곳을 누르면, Then 게이지가 오르지 않는다.
 - [ ] Given 게이지가 반쯤 찬 상태, When 한참 기다리면, Then 게이지가 줄지 않는다.
 - [ ] Given 세로 화면(1080×2400) Game 뷰, When 게이지를 보면, Then 상단 바와 카피바라에 겹치지 않는다.
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ## 자율 루프 결과
 
@@ -192,14 +192,14 @@ public class UI_FeverGauge : MonoBehaviour
 
 에이전트가 Play에서 눌러 보지 못했다. 코드와 씬·프리팹 연결은 검증이 확인했다.
 
-- [ ] Given 로그인한 뒤 GameScene, When 화면을 보면, Then 상단 바 바로 아래, 카피바라 위에 피버 게이지가 비어 있고 `0%`가 보인다.
-- [ ] Given GameScene, When 카피바라를 한 번 누르면, Then 게이지가 조금 차고 `Percent`가 `3%`가 된다.
-- [ ] Given GameScene, When 카피바라를 15번 누르면, Then 게이지가 절반 차고 `50%`가 보인다.
+- [x] Given 로그인한 뒤 GameScene, When 화면을 보면, Then 상단 바 바로 아래, 카피바라 위에 피버 게이지가 비어 있고 `0%`가 보인다.
+- [x] Given GameScene, When 카피바라를 한 번 누르면, Then 게이지가 조금 차고 `Percent`가 `3%`가 된다.
+- [x] Given GameScene, When 카피바라를 15번 누르면, Then 게이지가 절반 차고 `50%`가 보인다.
 - [ ] Given GameScene, When 카피바라를 누르지 않고 오리가 몇 번 공격할 때까지 기다리면, Then 골드는 오르지만 게이지와 `Percent`는 그대로다.
 - [ ] Given GameScene, When 카피바라 밖의 빈 곳을 누르면, Then 게이지가 오르지 않는다.
 - [ ] Given 게이지가 반쯤 찬 상태, When 한참 기다리면, Then 게이지가 줄지 않는다.
 - [ ] Given 세로 화면(1080×2400) Game 뷰, When 게이지를 보면, Then 상단 바와 카피바라에 겹치지 않는다. (게이지 위치는 YAML만으로 겹침 여부를 알 수 없다)
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ### 더 생각해 볼 시나리오 (검증 제안)
 
@@ -207,3 +207,7 @@ public class UI_FeverGauge : MonoBehaviour
 - [ ] [정상] `Fever.AddClick` — 규칙 (10, 8, 2)로 만든 피버에서 5번 하면 `GaugePercent` 50이다 (규칙의 `ClicksToFever`를 읽는다는 확인)
 - [ ] [경계] `Fever.ToPercent` — (1, 30)이면 3이다
 - [ ] [경계] `Fever.ToPercent` — (`int.MaxValue`, 30)이면 예외 없이 100으로 잘린다 (Refactor에서 오버플로를 막았는지 확인)
+
+### Play 재확인 (2026-12-09)
+
+- 가상 마우스 입력으로 GameScene을 직접 눌러 확인했다. 확인한 것은 위에서 `[x]`로 바꿨다. 빈 곳 클릭, 게이지 유지, 1080×2400 겹침은 아직 보지 않았다.

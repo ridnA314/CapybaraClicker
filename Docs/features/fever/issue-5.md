@@ -86,7 +86,7 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 - [ ] Given `FeverTable`의 `Duration`을 0으로 바꾼 GameScene, When Play를 누르면, Then Console에 `Duration`이 잘못됐다고 적힌 예외가 남는다. (확인 뒤 8로 되돌린다)
 - [ ] Given `FeverManager`에 `FeverTable`을 연결하지 않은 GameScene, When Play를 누르면, Then Console에 표가 연결되지 않았다는 예외가 남는다. (확인 뒤 다시 연결한다)
 - [ ] Given `FeverManager` 오브젝트를 끈 GameScene, When 카피바라를 누르고 오리 공격을 기다리면, Then 골드가 1배로 오르고 Console에 `NullReferenceException`이 없다. (확인 뒤 다시 켠다)
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 ## 자율 루프 결과
 
@@ -107,7 +107,7 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 - [ ] Given `FeverTable`의 `Duration`을 0으로 바꾼 GameScene, When Play를 누르면, Then Console에 `Duration`이 잘못됐다고 적힌 예외가 남는다. (확인 뒤 8로 되돌린다)
 - [ ] Given `FeverManager`에 `FeverTable`을 연결하지 않은 GameScene, When Play를 누르면, Then Console에 표가 연결되지 않았다는 예외가 남는다. (확인 뒤 다시 연결한다)
 - [ ] Given `FeverManager` 오브젝트를 끈 GameScene, When 카피바라를 누르고 오리 공격을 기다리면, Then 골드가 1배로 오르고 Console에 `NullReferenceException`이 없다. (확인 뒤 다시 켠다)
-- [ ] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
+- [x] Given 코드를 고친 뒤, When Console을 보면, Then 컴파일 오류가 없다.
 
 위 첫 두 조건은 `Awake`가 예외로 끝나 `_fever`가 null인 채 남으므로, 첫 예외 뒤에 `NullReferenceException`이 Console에 이어서 뜰 수 있다. 첫 예외만 읽으면 된다.
 
