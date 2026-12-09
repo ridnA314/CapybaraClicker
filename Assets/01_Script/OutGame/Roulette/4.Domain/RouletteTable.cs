@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// 룰렛 기획 값을 들고 칸 보상과 가중치 추첨을 맡는 표. 값 검사는 태스크 3에서 더한다.
+// 검사를 통과한 룰렛 기획 값을 들고 칸 보상과 가중치 추첨을 맡는 표. 잘못된 값으로는 만들어지지 않는다.
 public sealed class RouletteTable
 {
     // 룰렛 칸 수. 프리팹의 Amount0~Amount5와 맞춘 값이다.
@@ -13,13 +13,20 @@ public sealed class RouletteTable
     // 칸 번호 순서대로의 가중치.
     private readonly List<int> _weights = new List<int>();
 
-    // 칸 기획 값과 하루 최대 횟수, 회전 시간, 최소 바퀴 수로 표를 만든다.
+    // 칸 기획 값과 하루 최대 횟수, 회전 시간, 최소 바퀴 수로 표를 만든다. 잘못된 값이 있으면 모두 모아 ArgumentException 하나를 던진다.
     public RouletteTable(IReadOnlyList<RouletteSlotSpec> slots, int dailyMaxCount, float spinDuration, int minTurns)
     {
         // 칸 목록이 없으면 표를 만들 수 없다.
         if (slots == null)
         {
             throw new ArgumentNullException(nameof(slots), "룰렛 칸 목록이 비어 있습니다.");
+        }
+
+        // 잘못된 값을 모두 모아 하나라도 있으면 한 번에 알린다.
+        List<string> errors = Validate(slots, dailyMaxCount, spinDuration, minTurns);
+        if (errors.Count > 0)
+        {
+            throw new ArgumentException($"룰렛 기획 값이 잘못되었습니다.\n{string.Join("\n", errors)}", nameof(slots));
         }
 
         // 칸마다 수량과 가중치를 순서대로 담고 가중치 합을 구한다.
@@ -34,6 +41,74 @@ public sealed class RouletteTable
         DailyMaxCount = dailyMaxCount;
         SpinDuration = spinDuration;
         MinTurns = minTurns;
+    }
+
+    // 칸 수, 칸마다 수량·가중치, 가중치 합, 하루 최대 횟수, 회전 시간, 최소 바퀴 수의 잘못된 곳을 모두 모아 돌려준다.
+    private static List<string> Validate(IReadOnlyList<RouletteSlotSpec> slots, int dailyMaxCount, float spinDuration, int minTurns)
+    {
+        // 잘못된 곳을 모을 목록을 만든다.
+        List<string> errors = new List<string>();
+
+        // 칸 수가 프리팹의 칸 수와 다르면 적는다.
+        if (slots.Count != SlotCount)
+        {
+            errors.Add($"칸 수가 {SlotCount}개가 아닙니다: {slots.Count}개");
+        }
+
+        // 칸마다 수량과 가중치를 보고 가중치 합을 구한다.
+        long totalWeight = 0;
+        for (int i = 0; i < slots.Count; i++)
+        {
+            // 칸이 비어 있으면 나머지는 볼 수 없으니 다음 칸으로 넘어간다.
+            RouletteSlotSpec slot = slots[i];
+            if (slot == null)
+            {
+                errors.Add($"칸 {i}이 비어 있습니다.");
+                continue;
+            }
+
+            // 수량이 0 이하이거나 NaN·무한대이면 적는다.
+            if (double.IsNaN(slot.Amount) || double.IsInfinity(slot.Amount) || slot.Amount <= 0)
+            {
+                errors.Add($"칸 {i}의 수량은 0보다 큰 유한한 수여야 합니다: {slot.Amount}");
+            }
+
+            // 가중치가 음수이면 적는다.
+            if (slot.Weight < 0)
+            {
+                errors.Add($"칸 {i}의 가중치는 0 이상이어야 합니다: {slot.Weight}");
+            }
+
+            // 가중치 합에 더한다.
+            totalWeight += slot.Weight;
+        }
+
+        // 가중치 합이 0 이하이면 어떤 칸도 뽑을 수 없다.
+        if (totalWeight <= 0)
+        {
+            errors.Add($"가중치 합은 0보다 커야 합니다: {totalWeight}");
+        }
+
+        // 하루 최대 횟수가 0 이하이면 적는다.
+        if (dailyMaxCount <= 0)
+        {
+            errors.Add($"하루 최대 횟수는 0보다 커야 합니다: {dailyMaxCount}");
+        }
+
+        // 회전 시간이 0 이하이거나 NaN·무한대이면 적는다.
+        if (float.IsNaN(spinDuration) || float.IsInfinity(spinDuration) || spinDuration <= 0)
+        {
+            errors.Add($"회전 시간은 0보다 큰 유한한 수여야 합니다: {spinDuration}");
+        }
+
+        // 최소 바퀴 수가 0 이하이면 적는다.
+        if (minTurns <= 0)
+        {
+            errors.Add($"최소 바퀴 수는 0보다 커야 합니다: {minTurns}");
+        }
+
+        // 모은 목록을 돌려준다.
+        return errors;
     }
 
     // 6칸 가중치 합.

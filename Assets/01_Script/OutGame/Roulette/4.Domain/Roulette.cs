@@ -5,13 +5,38 @@ public class Roulette : IReadOnlyRoulette
 {
     // 하루 최대 횟수를 받아 한 번도 돌리지 않은 룰렛을 만든다.
     public Roulette(int dailyMax)
+        : this(dailyMax, 0, LastSpinDate.None)
     {
-        // 하루 최대 횟수를 둔다.
-        DailyMax = dailyMax;
+    }
 
-        // 쓴 횟수 0, 마지막 날짜 "없음"으로 둔다.
-        UsedCount = 0;
-        LastSpinDate = LastSpinDate.None;
+    // 저장된 쓴 횟수와 마지막 날짜로 룰렛을 만든다. 쓴 횟수가 음수이면 ArgumentOutOfRangeException을 던진다.
+    private Roulette(int dailyMax, int usedCount, LastSpinDate lastSpinDate)
+    {
+        // 쓴 횟수가 음수이면 예외를 던진다.
+        if (usedCount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(usedCount), usedCount, "쓴 횟수는 0 이상이어야 한다.");
+        }
+
+        // 하루 최대 횟수, 쓴 횟수, 마지막 날짜를 둔다.
+        DailyMax = dailyMax;
+        UsedCount = usedCount;
+        LastSpinDate = lastSpinDate;
+    }
+
+    // 저장 값으로 룰렛을 복원한다. 쓴 횟수나 날짜가 깨졌으면 "오늘, 쓴 횟수 = 최대"로 고치고 repaired를 true로 돌려준다.
+    public static Roulette Restore(int usedCount, bool usedCountBroken, LastSpinDate lastSpinDate, DateTime today, int dailyMax, out bool repaired)
+    {
+        // 하나라도 깨졌으면 오늘 다 쓴 것으로 고친다.
+        if (usedCountBroken || lastSpinDate.IsBroken)
+        {
+            repaired = true;
+            return new Roulette(dailyMax, dailyMax, LastSpinDate.From(today));
+        }
+
+        // 정상이면 그대로 복원한다.
+        repaired = false;
+        return new Roulette(dailyMax, usedCount, lastSpinDate);
     }
 
     // 하루에 돌릴 수 있는 최대 횟수.
@@ -32,7 +57,7 @@ public class Roulette : IReadOnlyRoulette
             return DailyMax;
         }
 
-        // 같은 날이면 최대에서 쓴 횟수를 빼고 0 아래로 내려가지 않게 한다.
+        // 같은 날이거나 시계가 되돌려졌으면 최대에서 쓴 횟수를 빼고 0 아래로 내려가지 않게 한다.
         return Math.Max(0, DailyMax - UsedCount);
     }
 
@@ -58,22 +83,34 @@ public class Roulette : IReadOnlyRoulette
             UsedCount = 0;
         }
 
-        // 쓴 횟수를 1 늘리고 마지막 날짜를 오늘로 둔다.
+        // 쓴 횟수를 1 늘린다.
         UsedCount++;
-        LastSpinDate = LastSpinDate.From(today);
+
+        // 마지막 날짜는 기존 날짜와 오늘 중 늦은 날로 둔다. 되돌린 시계로 돌려도 날짜가 앞으로 당겨지지 않는다.
+        if (!LastSpinDate.HasValue || today.Date > LastSpinDate.Date)
+        {
+            LastSpinDate = LastSpinDate.From(today);
+        }
+
         return true;
     }
 
     // 한 번도 안 돌렸거나 오늘이 마지막으로 돌린 날짜보다 뒤인지 본다.
     private bool IsNewDay(DateTime today)
     {
+        // 날짜가 깨졌으면 오늘 다 쓴 것으로 보아 새 날이 아니다.
+        if (LastSpinDate.IsBroken)
+        {
+            return false;
+        }
+
         // 날짜가 없으면 새 날로 본다.
         if (!LastSpinDate.HasValue)
         {
             return true;
         }
 
-        // 시각 없이 날짜로만 비교한다.
+        // 시각 없이 날짜로만 비교한다. 같은 날이거나 앞이면(시계를 되돌림) 새 날이 아니다.
         return today.Date > LastSpinDate.Date;
     }
 }
