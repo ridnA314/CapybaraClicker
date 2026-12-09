@@ -31,11 +31,8 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     // 오늘 날짜. DateTime.Now.Date를 읽는 유일한 곳이다.
     public DateTime Today => DateTime.Now.Date;
 
-    // 지금 룰렛 상태를 읽기 전용으로 내어 준다.
+    // 지금 룰렛 상태를 읽기 전용으로 내어 준다. 하루 최대 횟수는 Current.DailyMax로 읽는다.
     public IReadOnlyRoulette Current => _roulette;
-
-    // 하루에 돌릴 수 있는 최대 횟수.
-    public int DailyMaxCount => _rouletteTable.DailyMaxCount;
 
     // 휠이 돌기 시작해서 멈출 때까지의 시간(초).
     public float SpinDuration => _rouletteTable.SpinDuration;
@@ -81,10 +78,10 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         int usedCount = _repository.LoadUsedCount(out bool usedCountBroken);
         _roulette = Roulette.Restore(usedCount, usedCountBroken, _repository.LoadLastSpinDate(), Today, _rouletteTable.DailyMaxCount, out bool repaired);
 
-        // 고친 값은 바로 저장한다.
+        // 고친 값은 날짜와 쓴 횟수 모두 바로 저장한다.
         if (repaired)
         {
-            Save();
+            Save(true);
         }
 
         // 앱 복귀 때 비교할 남은 횟수를 계산해 둔다.
@@ -141,6 +138,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         // 한 번의 돌리기 안에서는 같은 날짜를 쓰도록 오늘 날짜를 한 번만 읽는다.
         DateTime today = Today;
 
+        // 날짜가 바뀌는지 알 수 있게 돌리기 전 날짜를 기억한다.
+        LastSpinDate dateBefore = _roulette.LastSpinDate;
+
         // 오늘 날짜로 돌린 것을 기록한다. 엔티티가 거절하면 결과 없이 실패한다.
         if (!_roulette.TrySpin(today))
         {
@@ -152,8 +152,8 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         int roll = UnityEngine.Random.Range(0, _rouletteTable.TotalWeight);
         int slot = _rouletteTable.PickSlot(roll);
 
-        // 날짜 → 쓴 횟수 순서로 저장한다.
-        Save();
+        // 날짜 → 쓴 횟수 순서로 저장한다. 같은 날 두 번째부터는 날짜가 그대로라 쓴 횟수만 저장한다.
+        Save(_roulette.LastSpinDate != dateBefore);
 
         // 돌린 뒤의 남은 횟수를 기억해 복귀 때 헛 이벤트가 나지 않게 한다.
         _remaining = _roulette.GetRemaining(today);
@@ -167,11 +167,14 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         return true;
     }
 
-    // 마지막 날짜를 먼저, 쓴 횟수를 나중에 저장한다. 사이에 꺼져도 하루 횟수가 다시 채워지지 않는 순서다.
-    private void Save()
+    // 마지막 날짜를 먼저, 쓴 횟수를 나중에 저장한다. 사이에 꺼져도 하루 횟수가 다시 채워지지 않는 순서다. 날짜는 바뀌었을 때만 저장한다.
+    private void Save(bool dateChanged)
     {
-        // 마지막 날짜를 먼저 저장한다.
-        _repository.SaveLastSpinDate(_roulette.LastSpinDate.Date);
+        // 날짜가 바뀌었으면 먼저 저장한다.
+        if (dateChanged)
+        {
+            _repository.SaveLastSpinDate(_roulette.LastSpinDate.Date);
+        }
 
         // 쓴 횟수를 나중에 저장한다.
         _repository.SaveUsedCount(_roulette.UsedCount);

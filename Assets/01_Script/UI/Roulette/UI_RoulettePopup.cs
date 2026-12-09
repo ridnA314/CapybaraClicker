@@ -11,6 +11,12 @@ public class UI_RoulettePopup : MonoBehaviour
     // 남은 횟수가 0일 때의 문구.
     private const string DoneMessage = "내일 다시 오세요.";
 
+    // 휠이 멈춘 뒤의 문구 형식. {0}은 받은 젬 수량이다.
+    private const string RewardMessageFormat = "젬 {0} 획득!";
+
+    // 남은 횟수 형식. {0}은 남은 횟수, {1}은 하루 최대 횟수다.
+    private const string RemainingFormat = "남은 횟수: {0}/{1}";
+
     [SerializeField] private TextMeshProUGUI[] _amountTexts;
     [SerializeField] private TextMeshProUGUI _remainingText;
     [SerializeField] private TextMeshProUGUI _messageText;
@@ -144,7 +150,7 @@ public class UI_RoulettePopup : MonoBehaviour
     {
         // 회전을 끝내고 받은 젬을 문구로 보인다.
         _isSpinning = false;
-        _messageText.text = $"젬 {result.Reward.ToFormattedString()} 획득!";
+        _messageText.text = string.Format(RewardMessageFormat, result.Reward.ToFormattedString());
 
         // 버튼을 다시 맞춘다.
         RefreshCountAndButtons();
@@ -154,7 +160,7 @@ public class UI_RoulettePopup : MonoBehaviour
     {
         // 남은 횟수를 "남은 횟수: {남은}/{최대}"로 적는다.
         RouletteManager manager = RouletteManager.Instance;
-        _remainingText.text = $"남은 횟수: {manager.GetRemaining()}/{manager.DailyMaxCount}";
+        _remainingText.text = string.Format(RemainingFormat, manager.GetRemaining(), manager.Current.DailyMax);
 
         // 돌리기는 돌릴 수 있고 회전 중이 아닐 때만, 닫기는 회전 중이 아닐 때만 켠다.
         _spinButton.interactable = _spinUseCase.CanExecute() && !_isSpinning;

@@ -99,6 +99,7 @@ public class Roulette : IReadOnlyRoulette
     private bool IsNewDay(DateTime today)
     {
         // 날짜가 깨졌으면 오늘 다 쓴 것으로 보아 새 날이 아니다.
+        // Restore가 깨진 날짜를 언제나 고쳐 지금은 닿지 않지만, 깨짐을 "새 날"로 오해해 횟수가 다시 채워지는 일을 막으려고 남긴다.
         if (LastSpinDate.IsBroken)
         {
             return false;
