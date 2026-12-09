@@ -97,6 +97,12 @@ HUD 상단 우측(출석 버튼 왼쪽)의 룰렛 버튼을 누르면 `UI_Roulet
     - `Spin(int slot, float duration, int minTurns, Action onFinished)`: 코루틴에서 `Time.deltaTime`으로 진행하고 ease-out(`1 − (1 − t)³`)으로 감속한다.
     - `static float CalculateTargetAngle(float currentAngle, int slot, int slotCount, int minTurns)`: 시계 방향으로 `minTurns`바퀴 + 현재 각도에서 목표 칸 가운데까지의 거리.
     - 칸 0의 각도와 칸 간격(60°)은 프리팹의 `Roulette_Wheel` 그림과 `Amount0`~`Amount5` 위치를 보고 정해 `[SerializeField]`로 둔다. 정한 값을 이 태스크 문서에 적는다.
+    - **정한 값** (구현 뒤 기록)
+      - 각도 기준: 휠 위쪽 `Pin`을 0°로 두고 **반시계 방향**으로 잰다.
+      - 칸 0의 가운데: `_firstSlotAngle = 30°` (`[SerializeField]`). 칸 간격: `360° / SlotCount = 60°`.
+      - 칸 i의 가운데: `30° + 60° × i` → 칸 0~5가 30°, 90°, 150°, 210°, 270°, 330°.
+      - 휠은 시계 방향으로 돌고, `Wheel`의 z 회전은 `−(시계 방향으로 돈 각도)`다. 멈췄을 때 z 값(360으로 나눈 나머지)은 칸 0~5가 330°, 270°, 210°, 150°, 90°, 30°다.
+      - 칸 0 각도를 인자로 받으려고 `CalculateTargetAngle`에 `float firstSlotAngle`을 다섯 번째 인자로 더했다: `CalculateTargetAngle(currentAngle, slot, slotCount, minTurns, firstSlotAngle)`.
   - `UI_RoulettePopup` (고침)
     - `_isSpinning`을 든다. `SpinButton` 활성은 `SpinRouletteUseCase.CanExecute() && !_isSpinning`, `CloseButton`은 `!_isSpinning`.
     - `OnSpun`: `_isSpinning = true`, 문구를 비우고 `RouletteManager`의 `SpinDuration`, `MinTurns`로 휠을 돌린다.
