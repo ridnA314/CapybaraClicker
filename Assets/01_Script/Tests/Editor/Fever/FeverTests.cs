@@ -1,0 +1,197 @@
+using NUnit.Framework;
+
+// 피버 엔티티가 클릭을 세고 게이지 값을 계산하는지 확인하는 테스트.
+// 기본 피버는 규칙 (30, 8, 2)로 만든다.
+public class FeverTests
+{
+    // 기본 규칙으로 새 피버를 만든다.
+    private static Fever CreateFever()
+    {
+        // 준비: 규칙 (30, 8, 2)로 피버를 만든다.
+        return new Fever(new FeverRule(30, 8f, 2));
+    }
+
+    // 피버에 클릭을 count번 쌓는다.
+    private static void Click(Fever fever, int count)
+    {
+        // 준비: count번 AddClick을 부른다.
+        for (int i = 0; i < count; i++)
+        {
+            fever.AddClick();
+        }
+    }
+
+    [Test]
+    public void 생성자는_규칙_30_8_2로_만들면_ClickCount가_0이다()
+    {
+        // 준비와 실행: 규칙 (30, 8, 2)로 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 확인: 클릭 수가 0이어야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 새로_만든_피버면_GaugeRatio는_0이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 게이지 비율을 읽는다.
+        float ratio = fever.GaugeRatio;
+
+        // 확인: 0이어야 한다.
+        Assert.That(ratio, Is.EqualTo(0f).Within(1e-9));
+    }
+
+    [Test]
+    public void 새로_만든_피버면_GaugePercent는_0이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 게이지 퍼센트를 읽는다.
+        int percent = fever.GaugePercent;
+
+        // 확인: 0이어야 한다.
+        Assert.That(percent, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 새로_만든_피버에서_AddClick을_한_번_부르면_true를_돌려준다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 한 번 쌓는다.
+        bool result = fever.AddClick();
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 새로_만든_피버에서_AddClick을_한_번_부르면_ClickCount가_1이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 한 번 쌓는다.
+        fever.AddClick();
+
+        // 확인: 클릭 수가 1이어야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AddClick을_15번_하면_GaugeRatio는_0_5다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 15번 쌓는다.
+        Click(fever, 15);
+
+        // 확인: 게이지 비율이 0.5여야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.5f).Within(1e-9));
+    }
+
+    [Test]
+    public void AddClick을_15번_하면_GaugePercent는_50이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 15번 쌓는다.
+        Click(fever, 15);
+
+        // 확인: 게이지 퍼센트가 50이어야 한다.
+        Assert.That(fever.GaugePercent, Is.EqualTo(50));
+    }
+
+    [Test]
+    public void AddClick을_29번_하면_ClickCount가_29다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 29번 쌓는다.
+        Click(fever, 29);
+
+        // 확인: 클릭 수가 29여야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(29));
+    }
+
+    [Test]
+    public void AddClick을_29번_하면_GaugePercent는_96이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 29번 쌓는다.
+        Click(fever, 29);
+
+        // 확인: 게이지 퍼센트가 96이어야 한다.
+        Assert.That(fever.GaugePercent, Is.EqualTo(96));
+    }
+
+    [Test]
+    public void ToPercent는_29_30이면_96이다()
+    {
+        // 실행: (29, 30)으로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(29, 30);
+
+        // 확인: 96이어야 한다.
+        Assert.That(percent, Is.EqualTo(96));
+    }
+
+    [Test]
+    public void ToPercent는_0_30이면_0이다()
+    {
+        // 실행: (0, 30)으로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(0, 30);
+
+        // 확인: 0이어야 한다.
+        Assert.That(percent, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ToPercent는_30_30이면_100이다()
+    {
+        // 실행: (30, 30)으로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(30, 30);
+
+        // 확인: 100이어야 한다.
+        Assert.That(percent, Is.EqualTo(100));
+    }
+
+    [Test]
+    public void ToPercent는_3_10이면_30이다()
+    {
+        // 실행: (3, 10)으로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(3, 10);
+
+        // 확인: 정수 나눗셈이라 30이어야 한다.
+        Assert.That(percent, Is.EqualTo(30));
+    }
+
+    [Test]
+    public void ToPercent는_마이너스_1_30이면_0으로_잘린다()
+    {
+        // 실행: (-1, 30)으로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(-1, 30);
+
+        // 확인: 예외 없이 0으로 잘려야 한다.
+        Assert.That(percent, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ToPercent는_31_30이면_100으로_잘린다()
+    {
+        // 실행: (31, 30)으로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(31, 30);
+
+        // 확인: 예외 없이 100으로 잘려야 한다.
+        Assert.That(percent, Is.EqualTo(100));
+    }
+}

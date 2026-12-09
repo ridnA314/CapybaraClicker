@@ -14,6 +14,7 @@ AutoClicker (---Game---/Duck)        _interval초마다 카피바라 위치로 �
         ▼
 Capybara.Hit(clickInfo)
         ├─ CurrencyManager.Add(new Currency(Gold, clickInfo.Damage)) ──▶ OnCurrencyChanged ──▶ UI_Currency.Refresh
+        ├─ 수동(ClickType.Manul)이면 FeverManager.AddClick() ──▶ OnFeverChanged ──▶ UI_FeverGauge.Refresh
         └─ FeedbackContainer.PlayAll(clickInfo) ──▶ 각 IFeedback.Play(clickInfo)
 ```
 
@@ -59,6 +60,7 @@ Capybara.Hit(clickInfo)
 | `01_Script/Core` | `SingletonBehaviour<T>`, `Number/NumberExtension` |
 | `01_Script/InGame/Click` | `ClickInfo`·`ClickType`, `Clicker`, `AutoClicker` |
 | `01_Script/InGame/Capybara` | `Capybara` |
+| `01_Script/InGame/Fever` | `4.Domain`(`Fever`, `FeverRule`, `IReadOnlyFever`, `FeverTableSO`), `3.Manager`(`FeverManager`) |
 | `01_Script/InGame/Feedback` | `IFeedback`, `FeedbackContainer`, 각 `<이름>Feedback` |
 | `01_Script/InGame/DamageFloater` | `DamageFloater` |
 | `01_Script/InGame/Factory` | `EffectFactory` |

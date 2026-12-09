@@ -17,6 +17,12 @@ public class Capybara : MonoBehaviour
         // 대미지만큼 골드를 재화로 만들어 더한다
         CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
 
+        // 수동 클릭이면 피버 게이지를 쌓는다
+        if (clickInfo.ClickType == ClickType.Manul)
+        {
+            FeverManager.Instance.AddClick();
+        }
+
         // 피격 정보를 넘겨 연출을 모두 재생한다
         _feedbackContainer.PlayAll(clickInfo);
 

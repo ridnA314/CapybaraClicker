@@ -1,0 +1,12 @@
+// 피버 상태를 읽기만 하는 약속. 상태를 바꾸는 메서드는 넣지 않는다.
+public interface IReadOnlyFever
+{
+    // 쌓인 수동 클릭 수.
+    int ClickCount { get; }
+
+    // 게이지 비율(0~1).
+    float GaugeRatio { get; }
+
+    // 게이지 정수 퍼센트(0~100).
+    int GaugePercent { get; }
+}
