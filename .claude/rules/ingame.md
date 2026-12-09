@@ -13,7 +13,7 @@ AutoClicker (---Game---/Duck)        _interval초마다 카피바라 위치로 �
         │ ClickInfo(Damage, HitPosition, ClickType)
         ▼
 Capybara.Hit(clickInfo)
-        ├─ 1. FeverManager.Fever.DamageMultiplier를 읽어 새 ClickInfo(Damage × 배율)를 만든다
+        ├─ 1. FeverManager.Fever.DamageMultiplier를 읽어 새 ClickInfo(Damage × 배율)를 만든다 (FeverManager가 없으면 배율 1, AddClick 생략)
         ├─ 2. CurrencyManager.Add(new Currency(Gold, 새 Damage)) ──▶ OnCurrencyChanged ──▶ UI_Currency.Refresh
         ├─ 3. FeedbackContainer.PlayAll(새 ClickInfo) ──▶ 각 IFeedback.Play(새 ClickInfo)
         └─ 4. 수동(ClickType.Manul)이면 FeverManager.AddClick() ──▶ OnFeverChanged ──▶ UI_FeverGauge.Refresh (맨 마지막)

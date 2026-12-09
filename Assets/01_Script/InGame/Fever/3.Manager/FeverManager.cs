@@ -20,7 +20,13 @@ public class FeverManager : SingletonBehaviour<FeverManager>
     {
         base.Awake();
 
-        // 표의 값으로 규칙을 만들고 피버를 만든다
+        // 표가 연결되지 않았으면 예외로 알린다
+        if (_table == null)
+        {
+            throw new InvalidOperationException("FeverManager에 FeverTable이 연결되지 않았다.");
+        }
+
+        // 표의 값으로 규칙을 만들고 피버를 만든다 (잘못된 값이면 생성자 예외가 그대로 나간다)
         FeverRule rule = new FeverRule(_table.ClicksToFever, _table.Duration, _table.DamageMultiplier);
         _fever = new Fever(rule);
     }

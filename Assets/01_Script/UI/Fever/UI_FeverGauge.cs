@@ -13,6 +13,12 @@ public class UI_FeverGauge : MonoBehaviour
 
     private void Start()
     {
+        // FeverManager가 없으면 그리지도 구독하지도 않는다
+        if (FeverManager.Instance == null)
+        {
+            return;
+        }
+
         // 피버 변경 이벤트를 구독한다
         FeverManager.Instance.OnFeverChanged += Refresh;
 

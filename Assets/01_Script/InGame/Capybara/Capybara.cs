@@ -14,8 +14,9 @@ public class Capybara : MonoBehaviour
 
     public void Hit(ClickInfo clickInfo)
     {
-        // 피버 배율을 읽어 대미지에 곱한 새 피격 정보를 만든다
-        double multiplier = FeverManager.Instance.Fever.DamageMultiplier;
+        // 피버 배율을 읽어 대미지에 곱한 새 피격 정보를 만든다 (FeverManager가 없으면 1배)
+        FeverManager feverManager = FeverManager.Instance;
+        double multiplier = feverManager != null ? feverManager.Fever.DamageMultiplier : 1;
         ClickInfo multipliedInfo = new ClickInfo(clickInfo.Damage * multiplier, clickInfo.HitPosition, clickInfo.ClickType);
 
         // 배율이 곱해진 대미지만큼 골드를 재화로 만들어 더한다
@@ -25,9 +26,9 @@ public class Capybara : MonoBehaviour
         _feedbackContainer.PlayAll(multipliedInfo);
 
         // 수동 클릭이면 마지막에 피버 게이지를 쌓는다 (30번째 클릭은 1배로 처리된다)
-        if (clickInfo.ClickType == ClickType.Manul)
+        if (clickInfo.ClickType == ClickType.Manul && feverManager != null)
         {
-            FeverManager.Instance.AddClick();
+            feverManager.AddClick();
         }
 
         //3.Sound
