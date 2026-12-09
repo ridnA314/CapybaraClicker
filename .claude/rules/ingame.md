@@ -13,12 +13,14 @@ AutoClicker (---Game---/Duck)        _interval초마다 카피바라 위치로 �
         │ ClickInfo(Damage, HitPosition, ClickType)
         ▼
 Capybara.Hit(clickInfo)
-        ├─ CurrencyManager.Add(new Currency(Gold, clickInfo.Damage)) ──▶ OnCurrencyChanged ──▶ UI_Currency.Refresh
-        ├─ 수동(ClickType.Manul)이면 FeverManager.AddClick() ──▶ OnFeverChanged ──▶ UI_FeverGauge.Refresh
-        └─ FeedbackContainer.PlayAll(clickInfo) ──▶ 각 IFeedback.Play(clickInfo)
+        ├─ 1. FeverManager.Fever.DamageMultiplier를 읽어 새 ClickInfo(Damage × 배율)를 만든다
+        ├─ 2. CurrencyManager.Add(new Currency(Gold, 새 Damage)) ──▶ OnCurrencyChanged ──▶ UI_Currency.Refresh
+        ├─ 3. FeedbackContainer.PlayAll(새 ClickInfo) ──▶ 각 IFeedback.Play(새 ClickInfo)
+        └─ 4. 수동(ClickType.Manul)이면 FeverManager.AddClick() ──▶ OnFeverChanged ──▶ UI_FeverGauge.Refresh (맨 마지막)
 ```
 
 - `ClickInfo`는 한 번의 공격 정보를 담는 읽기 전용 구조체다. `Damage`는 수동 공격이면 `UpgradeManager.ClickPower`, 자동 공격이면 `UpgradeManager.AutoPower`다. `HitPosition`은 수동이면 누른 월드 좌표, 자동이면 카피바라 위치다.
+- `ClickInfo.Damage`는 `Hit`에 들어오기 전에는 피버 배율을 곱하기 전 값이다. `Hit` 안에서 배율을 곱한 새 `ClickInfo`를 만들고, 골드와 피드백에는 그 배율이 곱해진 값이 쓰인다. `AddClick`은 맨 마지막에 불러 30번째 클릭이 1배로 처리되게 한다.
 - `ClickType`은 `Manul`(수동)과 `Auto`(자동) 두 가지다. 코드의 철자가 `Manul`이므로 그대로 쓴다.
 - 골드를 바꾸는 곳은 `Capybara.Hit` 하나다. 피드백과 이펙트는 게임 데이터를 바꾸지 않는다.
 

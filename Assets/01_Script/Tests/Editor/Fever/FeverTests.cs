@@ -385,4 +385,83 @@ public class FeverTests
         // 확인: 예외 없이 100으로 잘려야 한다.
         Assert.That(percent, Is.EqualTo(100));
     }
+
+    [Test]
+    public void 새로_만든_피버면_DamageMultiplier는_1이다()
+    {
+        // 준비: 기본 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 1이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(1.0).Within(1e-9));
+    }
+
+    [Test]
+    public void AddClick을_30번_하면_DamageMultiplier는_2이다()
+    {
+        // 준비: 기본 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 30번 클릭한다.
+        Click(fever, 30);
+
+        // 확인: 배율이 2여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2.0).Within(1e-9));
+    }
+
+    [Test]
+    public void 규칙_30_8_0_5로_AddClick을_30번_하면_DamageMultiplier는_0_5이다()
+    {
+        // 준비: 규칙 (30, 8, 0.5)로 피버를 만든다.
+        Fever fever = new Fever(new FeverRule(30, 8f, 0.5));
+
+        // 실행: 30번 클릭해 피버를 시작한다.
+        Click(fever, 30);
+
+        // 확인: 배율이 0.5여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(0.5).Within(1e-9));
+    }
+
+    [Test]
+    public void AddClick을_29번_하면_DamageMultiplier는_아직_1이다()
+    {
+        // 준비: 기본 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 29번 클릭한다.
+        Click(fever, 29);
+
+        // 확인: 배율이 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1.0).Within(1e-9));
+    }
+
+    [Test]
+    public void 규칙_1_8_2로_첫_AddClick을_하면_DamageMultiplier는_2이다()
+    {
+        // 준비: 규칙 (1, 8, 2)로 피버를 만든다.
+        Fever fever = new Fever(new FeverRule(1, 8f, 2));
+
+        // 실행: 첫 클릭을 한다.
+        fever.AddClick();
+
+        // 확인: 배율이 2여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2.0).Within(1e-9));
+    }
+
+    [Test]
+    public void 피버_중에_AddClick을_해도_DamageMultiplier는_2_그대로이다()
+    {
+        // 준비: 기본 피버로 피버를 시작한다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: 피버 중에 클릭한다.
+        fever.AddClick();
+
+        // 확인: 배율이 2 그대로여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2.0).Within(1e-9));
+    }
 }

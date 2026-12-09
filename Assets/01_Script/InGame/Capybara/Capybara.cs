@@ -1,6 +1,6 @@
 using UnityEngine;
 
-//hit, when clicked
+// 클릭이나 오리 공격을 맞아 골드를 올리고 연출을 재생하는 카피바라.
 [RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
@@ -14,17 +14,21 @@ public class Capybara : MonoBehaviour
 
     public void Hit(ClickInfo clickInfo)
     {
-        // 대미지만큼 골드를 재화로 만들어 더한다
-        CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
+        // 피버 배율을 읽어 대미지에 곱한 새 피격 정보를 만든다
+        double multiplier = FeverManager.Instance.Fever.DamageMultiplier;
+        ClickInfo multipliedInfo = new ClickInfo(clickInfo.Damage * multiplier, clickInfo.HitPosition, clickInfo.ClickType);
 
-        // 수동 클릭이면 피버 게이지를 쌓는다
+        // 배율이 곱해진 대미지만큼 골드를 재화로 만들어 더한다
+        CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, multipliedInfo.Damage));
+
+        // 배율이 곱해진 피격 정보로 연출을 모두 재생한다
+        _feedbackContainer.PlayAll(multipliedInfo);
+
+        // 수동 클릭이면 마지막에 피버 게이지를 쌓는다 (30번째 클릭은 1배로 처리된다)
         if (clickInfo.ClickType == ClickType.Manul)
         {
             FeverManager.Instance.AddClick();
         }
-
-        // 피격 정보를 넘겨 연출을 모두 재생한다
-        _feedbackContainer.PlayAll(clickInfo);
 
         //3.Sound
         //4.Camera

@@ -6,6 +6,9 @@ public class Fever : IReadOnlyFever
     // 게이지 퍼센트의 최댓값.
     private const int MaxPercent = 100;
 
+    // 충전 중 대미지 배율(배율 없음).
+    private const double NormalMultiplier = 1d;
+
     private readonly FeverRule _rule;
 
     // 규칙을 받아 클릭 수 0인 상태로 만든다.
@@ -31,6 +34,9 @@ public class Fever : IReadOnlyFever
     public int GaugePercent => IsActive
         ? ToPercent(RemainingTime, _rule.Duration)
         : ToPercent(ClickCount, _rule.ClicksToFever);
+
+    // 지금 대미지 배율. 충전 중 1, 피버 중 규칙의 DamageMultiplier.
+    public double DamageMultiplier => IsActive ? _rule.DamageMultiplier : NormalMultiplier;
 
     // 피버 중이면 false, 충전 중이면 클릭 수를 1 늘리고 30번째에 피버를 시작한 뒤 true를 돌려준다.
     public bool AddClick()

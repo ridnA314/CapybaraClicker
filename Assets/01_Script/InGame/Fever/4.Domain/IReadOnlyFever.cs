@@ -15,4 +15,7 @@ public interface IReadOnlyFever
 
     // 피버 중인가 (RemainingTime > 0).
     bool IsActive { get; }
+
+    // 지금 대미지 배율. 충전 중 1, 피버 중 규칙의 DamageMultiplier.
+    double DamageMultiplier { get; }
 }
