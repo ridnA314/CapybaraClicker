@@ -1,0 +1,117 @@
+using System;
+using NUnit.Framework;
+
+// 룰렛 엔티티가 하루 횟수 규칙대로 동작하는지 확인하는 테스트.
+// "오늘"은 2026-12-09 00:00:00이고, 하루 최대 횟수는 3이다.
+public class RouletteTests
+{
+    // 하루 최대 횟수.
+    private const int DailyMax = 3;
+
+    // 테스트에서 쓰는 오늘 날짜.
+    private static readonly DateTime Today = new DateTime(2026, 12, 9);
+
+    // 테스트에서 쓰는 어제 날짜.
+    private static readonly DateTime Yesterday = new DateTime(2026, 12, 8);
+
+    // 주어진 날짜에 count번 돌린 룰렛을 만든다.
+    private static Roulette CreateSpun(DateTime date, int count)
+    {
+        // 새 룰렛을 만들고 그 날짜로 count번 돌린다.
+        Roulette roulette = new Roulette(DailyMax);
+        for (int i = 0; i < count; i++)
+        {
+            roulette.TrySpin(date);
+        }
+
+        // 돌린 룰렛을 돌려준다.
+        return roulette;
+    }
+
+    [Test]
+    public void 최대_3으로_새로_만든_룰렛은_오늘_남은_횟수가_3이고_돌릴_수_있다()
+    {
+        // 준비: 새 룰렛을 만든다.
+        Roulette roulette = new Roulette(DailyMax);
+
+        // 실행: 오늘 남은 횟수와 돌릴 수 있는지 읽는다.
+        int remaining = roulette.GetRemaining(Today);
+        bool canSpin = roulette.CanSpin(Today);
+
+        // 확인: 3이고 돌릴 수 있다.
+        Assert.That(remaining, Is.EqualTo(3));
+        Assert.That(canSpin, Is.True);
+    }
+
+    [Test]
+    public void 새_룰렛을_오늘_한_번_돌리면_true이고_남은_횟수_2_쓴_횟수_1_날짜는_오늘이다()
+    {
+        // 준비: 새 룰렛을 만든다.
+        Roulette roulette = new Roulette(DailyMax);
+
+        // 실행: 오늘 한 번 돌린다.
+        bool spun = roulette.TrySpin(Today);
+
+        // 확인: 성공하고 횟수와 날짜가 바뀐다.
+        Assert.That(spun, Is.True);
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(2));
+        Assert.That(roulette.UsedCount, Is.EqualTo(1));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(LastSpinDate.From(Today)));
+    }
+
+    [Test]
+    public void 오늘_세_번_돌린_룰렛을_오늘_또_돌리면_false이고_쓴_횟수는_3_그대로다()
+    {
+        // 준비: 오늘 세 번 돌린 룰렛을 만든다.
+        Roulette roulette = CreateSpun(Today, 3);
+
+        // 실행: 오늘 한 번 더 돌린다.
+        bool spun = roulette.TrySpin(Today);
+
+        // 확인: 실패하고 쓴 횟수는 그대로다.
+        Assert.That(spun, Is.False);
+        Assert.That(roulette.UsedCount, Is.EqualTo(3));
+        Assert.That(roulette.CanSpin(Today), Is.False);
+    }
+
+    [Test]
+    public void 어제_세_번_돌린_룰렛의_오늘_남은_횟수는_3이다()
+    {
+        // 준비: 어제 세 번 돌린 룰렛을 만든다.
+        Roulette roulette = CreateSpun(Yesterday, 3);
+
+        // 실행: 오늘 남은 횟수를 읽는다.
+        int remaining = roulette.GetRemaining(Today);
+
+        // 확인: 최대 횟수로 돌아온다.
+        Assert.That(remaining, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 어제_한_번만_돌린_룰렛의_오늘_남은_횟수는_3이다()
+    {
+        // 준비: 어제 한 번만 돌린 룰렛을 만든다.
+        Roulette roulette = CreateSpun(Yesterday, 1);
+
+        // 실행: 오늘 남은 횟수를 읽는다.
+        int remaining = roulette.GetRemaining(Today);
+
+        // 확인: 쓰지 않은 횟수가 넘어오지 않고 3이다.
+        Assert.That(remaining, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 어제_세_번_돌린_룰렛을_오늘_돌리면_쓴_횟수_1_날짜는_오늘이다()
+    {
+        // 준비: 어제 세 번 돌린 룰렛을 만든다.
+        Roulette roulette = CreateSpun(Yesterday, 3);
+
+        // 실행: 오늘 한 번 돌린다.
+        bool spun = roulette.TrySpin(Today);
+
+        // 확인: 쓴 횟수는 0부터 다시 세어 1이고 날짜는 오늘이다.
+        Assert.That(spun, Is.True);
+        Assert.That(roulette.UsedCount, Is.EqualTo(1));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(LastSpinDate.From(Today)));
+    }
+}
