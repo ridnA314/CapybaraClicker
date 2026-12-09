@@ -989,6 +989,18 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 1987777128961937151, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: _banner
+      value: 
+      objectReference: {fileID: 789802112}
+    - target: {fileID: 1987777128961937151, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: _feverSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 0db8b092e8d74ba2a417a0b3d1baf8bb, type: 3}
+    - target: {fileID: 1987777128961937151, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: _chargingSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 3ca31c7467544bd0b9de93c99ed3c922, type: 3}
     - target: {fileID: 2200680909165186870, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -1250,6 +1262,10 @@ PrefabInstance:
       value: 4279898140
       objectReference: {fileID: 0}
     - target: {fileID: 5328199174751609225, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5568742321801476121, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -1567,6 +1583,11 @@ MonoBehaviour:
   _button: {fileID: 789802110}
   _popup: {fileID: 1349572403}
   _redDot: {fileID: 1723699484}
+--- !u!1 &789802112 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2622123927560216825, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 789802108}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &832263410
 GameObject:
   m_ObjectHideFlags: 0
