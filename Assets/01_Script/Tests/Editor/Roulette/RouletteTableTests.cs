@@ -97,4 +97,65 @@ public class RouletteTableTests
         // 실행과 확인: 가중치 합은 100이다.
         Assert.That(table.TotalWeight, Is.EqualTo(100));
     }
+
+    [Test]
+    public void 칸_6개와_모든_값이_정상인_표는_예외_없이_만들어진다()
+    {
+        // 실행과 확인: 기획 값 표를 만들어도 예외가 없다.
+        Assert.DoesNotThrow(() => CreatePlannedTable());
+    }
+
+    [Test]
+    public void 칸_5개에_수량_0과_음수_가중치가_섞인_표는_세_항목을_모두_적은_ArgumentException을_던진다()
+    {
+        // 준비: 칸 5개, 칸 1의 수량 0, 칸 2의 가중치 -1인 목록을 만든다.
+        List<RouletteSlotSpec> slots = new List<RouletteSlotSpec>
+        {
+            new RouletteSlotSpec(1, 35),
+            new RouletteSlotSpec(0, 25),
+            new RouletteSlotSpec(3, -1),
+            new RouletteSlotSpec(5, 12),
+            new RouletteSlotSpec(10, 7),
+        };
+
+        // 실행: 표를 만든다.
+        ArgumentException exception = Assert.Throws<ArgumentException>(() => new RouletteTable(slots, 3, 4f, 5));
+
+        // 확인: 칸 수, 수량, 가중치가 예외 하나에 모두 적혀 있다.
+        Assert.That(exception.Message, Does.Contain("칸 수"));
+        Assert.That(exception.Message, Does.Contain("칸 1의 수량"));
+        Assert.That(exception.Message, Does.Contain("칸 2의 가중치"));
+    }
+
+    [Test]
+    public void 가중치가_모두_0인_표는_가중치_합을_알리는_ArgumentException을_던진다()
+    {
+        // 실행: 가중치가 모두 0인 표를 만든다.
+        ArgumentException exception = Assert.Throws<ArgumentException>(
+            () => CreateTable(new double[] { 1, 2, 3, 5, 10, 30 }, new[] { 0, 0, 0, 0, 0, 0 }));
+
+        // 확인: 가중치 합을 알린다.
+        Assert.That(exception.Message, Does.Contain("가중치 합"));
+    }
+
+    [Test]
+    public void 최대_횟수_0_회전_시간_0_최소_바퀴_수_0인_표는_세_항목을_모두_알린다()
+    {
+        // 준비: 칸은 기획 값 그대로 둔다.
+        List<RouletteSlotSpec> slots = new List<RouletteSlotSpec>();
+        double[] amounts = { 1, 2, 3, 5, 10, 30 };
+        int[] weights = { 35, 25, 18, 12, 7, 3 };
+        for (int i = 0; i < amounts.Length; i++)
+        {
+            slots.Add(new RouletteSlotSpec(amounts[i], weights[i]));
+        }
+
+        // 실행: 최대 횟수, 회전 시간, 최소 바퀴 수를 모두 0으로 표를 만든다.
+        ArgumentException exception = Assert.Throws<ArgumentException>(() => new RouletteTable(slots, 0, 0f, 0));
+
+        // 확인: 세 항목이 예외 하나에 모두 적혀 있다.
+        Assert.That(exception.Message, Does.Contain("하루 최대 횟수"));
+        Assert.That(exception.Message, Does.Contain("회전 시간"));
+        Assert.That(exception.Message, Does.Contain("최소 바퀴 수"));
+    }
 }

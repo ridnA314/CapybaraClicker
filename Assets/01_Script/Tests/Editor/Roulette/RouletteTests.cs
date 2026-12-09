@@ -114,4 +114,89 @@ public class RouletteTests
         Assert.That(roulette.UsedCount, Is.EqualTo(1));
         Assert.That(roulette.LastSpinDate, Is.EqualTo(LastSpinDate.From(Today)));
     }
+
+    [Test]
+    public void 오늘_두_번_돌린_룰렛을_어제_날짜로_돌려도_LastSpinDate는_오늘_그대로다()
+    {
+        // 준비: 오늘 두 번 돌린 룰렛을 만든다.
+        Roulette roulette = CreateSpun(Today, 2);
+
+        // 실행: 시계를 되돌려 어제 날짜로 돌린다.
+        roulette.TrySpin(Yesterday);
+
+        // 확인: 마지막 날짜가 어제로 당겨지지 않는다.
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(LastSpinDate.From(Today)));
+    }
+
+    [Test]
+    public void 마지막_날짜가_오늘이고_쓴_횟수_3이면_어제_날짜의_남은_횟수는_0이다()
+    {
+        // 준비: 오늘 세 번 돌린 룰렛을 만든다.
+        Roulette roulette = CreateSpun(Today, 3);
+
+        // 실행: 시계를 되돌려 어제 날짜로 남은 횟수를 읽는다.
+        int remaining = roulette.GetRemaining(Yesterday);
+
+        // 확인: 복원하지 않아 0이다.
+        Assert.That(remaining, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 시계를_되돌려_한_번_돌린_룰렛은_원래_날짜에_다시_3으로_채워지지_않는다()
+    {
+        // 준비: 오늘 두 번 돌린 뒤 시계를 되돌려 어제 날짜로 한 번 더 돌린다.
+        Roulette roulette = CreateSpun(Today, 2);
+        roulette.TrySpin(Yesterday);
+
+        // 실행: 원래 날짜(오늘)로 남은 횟수를 읽는다.
+        int remaining = roulette.GetRemaining(Today);
+
+        // 확인: 다시 채워지지 않고 0이다.
+        Assert.That(remaining, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 날짜가_깨진_저장_값을_Restore하면_repaired이고_오늘_0_내일_3이다()
+    {
+        // 실행: 날짜가 깨진 저장 값으로 복원한다.
+        Roulette roulette = Roulette.Restore(1, false, LastSpinDate.Broken, Today, DailyMax, out bool repaired);
+
+        // 확인: 고쳤다고 알리고, 오늘은 다 쓴 것으로 보며 내일은 다시 채워진다.
+        Assert.That(repaired, Is.True);
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(0));
+        Assert.That(roulette.GetRemaining(Today.AddDays(1)), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 쓴_횟수가_깨진_저장_값을_Restore하면_repaired이고_오늘_남은_횟수는_0이다()
+    {
+        // 실행: 쓴 횟수가 깨진 저장 값으로 복원한다.
+        Roulette roulette = Roulette.Restore(0, true, LastSpinDate.From(Yesterday), Today, DailyMax, out bool repaired);
+
+        // 확인: 고쳤다고 알리고 오늘은 다 쓴 것으로 본다.
+        Assert.That(repaired, Is.True);
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(0));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(LastSpinDate.From(Today)));
+    }
+
+    [Test]
+    public void 정상_저장_값_오늘_1을_Restore하면_repaired가_아니고_남은_횟수는_2다()
+    {
+        // 실행: 정상 저장 값으로 복원한다.
+        Roulette roulette = Roulette.Restore(1, false, LastSpinDate.From(Today), Today, DailyMax, out bool repaired);
+
+        // 확인: 고치지 않았고 남은 횟수는 2다.
+        Assert.That(repaired, Is.False);
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 저장_값_오늘_3을_최대_2로_Restore하면_남은_횟수는_0이다()
+    {
+        // 실행: 최대가 줄어든 표로 복원한다.
+        Roulette roulette = Roulette.Restore(3, false, LastSpinDate.From(Today), Today, 2, out bool _);
+
+        // 확인: 0 아래로 내려가지 않는다.
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(0));
+    }
 }
