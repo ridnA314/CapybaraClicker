@@ -194,4 +194,195 @@ public class FeverTests
         // 확인: 예외 없이 100으로 잘려야 한다.
         Assert.That(percent, Is.EqualTo(100));
     }
+
+    [Test]
+    public void 새로_만든_피버면_IsActive는_false다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 확인: 피버 중이 아니어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void 새로_만든_피버면_RemainingTime은_0이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 확인: 남은 시간이 0이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f).Within(1e-9));
+    }
+
+    [Test]
+    public void AddClick을_30번_하면_IsActive는_true다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 30번 쌓는다.
+        Click(fever, 30);
+
+        // 확인: 피버 중이어야 한다.
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void AddClick을_30번_하면_ClickCount는_0이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 30번 쌓는다.
+        Click(fever, 30);
+
+        // 확인: 클릭 수가 0이어야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void AddClick을_30번_하면_RemainingTime은_8이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 30번 쌓는다.
+        Click(fever, 30);
+
+        // 확인: 남은 시간이 8이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(8f).Within(1e-9));
+    }
+
+    [Test]
+    public void AddClick을_30번_하면_GaugePercent는_100이다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 30번 쌓는다.
+        Click(fever, 30);
+
+        // 확인: 게이지 퍼센트가 100이어야 한다.
+        Assert.That(fever.GaugePercent, Is.EqualTo(100));
+    }
+
+    [Test]
+    public void AddClick을_29번_하면_IsActive는_false다()
+    {
+        // 준비: 새 피버를 만든다.
+        Fever fever = CreateFever();
+
+        // 실행: 클릭을 29번 쌓는다.
+        Click(fever, 29);
+
+        // 확인: 피버 중이 아니어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void AddClick을_29번_한_뒤_30번째는_true를_돌려준다()
+    {
+        // 준비: 클릭을 29번 쌓은 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 29);
+
+        // 실행: 30번째 클릭을 쌓는다.
+        bool result = fever.AddClick();
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void ToPercent는_6_8이면_75다()
+    {
+        // 실행: (6f, 8f)로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(6f, 8f);
+
+        // 확인: 75여야 한다.
+        Assert.That(percent, Is.EqualTo(75));
+    }
+
+    [Test]
+    public void ToPercent는_0_8이면_0이다()
+    {
+        // 실행: (0f, 8f)로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(0f, 8f);
+
+        // 확인: 0이어야 한다.
+        Assert.That(percent, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ToPercent는_정수_29_30이면_float_오버로드를_더해도_96이다()
+    {
+        // 실행: int (29, 30)으로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(29, 30);
+
+        // 확인: 96이어야 한다.
+        Assert.That(percent, Is.EqualTo(96));
+    }
+
+    [Test]
+    public void 피버_중에_AddClick을_부르면_false를_돌려준다()
+    {
+        // 준비: 피버가 시작된 상태를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: 피버 중에 클릭을 쌓는다.
+        bool result = fever.AddClick();
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 피버_중에_AddClick을_해도_ClickCount는_0이다()
+    {
+        // 준비: 피버가 시작된 상태를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: 피버 중에 클릭을 쌓는다.
+        fever.AddClick();
+
+        // 확인: 클릭 수가 0 그대로여야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버_중에_AddClick을_해도_RemainingTime은_8이다()
+    {
+        // 준비: 피버가 시작된 상태를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: 피버 중에 클릭을 쌓는다.
+        fever.AddClick();
+
+        // 확인: 남은 시간이 8 그대로여야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(8f).Within(1e-9));
+    }
+
+    [Test]
+    public void ToPercent는_마이너스_1_8이면_0으로_잘린다()
+    {
+        // 실행: (-1f, 8f)로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(-1f, 8f);
+
+        // 확인: 예외 없이 0으로 잘려야 한다.
+        Assert.That(percent, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ToPercent는_9_8이면_100으로_잘린다()
+    {
+        // 실행: (9f, 8f)로 퍼센트를 계산한다.
+        int percent = Fever.ToPercent(9f, 8f);
+
+        // 확인: 예외 없이 100으로 잘려야 한다.
+        Assert.That(percent, Is.EqualTo(100));
+    }
 }

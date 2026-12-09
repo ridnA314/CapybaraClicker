@@ -3,6 +3,9 @@ using System;
 // 쌓인 클릭 수를 들고 있는 피버 엔티티.
 public class Fever : IReadOnlyFever
 {
+    // 게이지 퍼센트의 최댓값.
+    private const int MaxPercent = 100;
+
     private readonly FeverRule _rule;
 
     // 규칙을 받아 클릭 수 0인 상태로 만든다.
@@ -12,20 +15,43 @@ public class Fever : IReadOnlyFever
         _rule = rule;
     }
 
+    // 피버 남은 시간(초). 충전 중에는 0.
+    public float RemainingTime { get; private set; }
+
+    // 피버 중인가 (RemainingTime > 0).
+    public bool IsActive => RemainingTime > 0f;
+
     // 쌓인 수동 클릭 수.
     public int ClickCount { get; private set; }
 
-    // 클릭 수 / ClicksToFever.
-    public float GaugeRatio => (float)ClickCount / _rule.ClicksToFever;
+    // 충전 중이면 클릭 수 / ClicksToFever, 피버 중이면 RemainingTime / Duration.
+    public float GaugeRatio => IsActive ? RemainingTime / _rule.Duration : (float)ClickCount / _rule.ClicksToFever;
 
-    // ToPercent(ClickCount, ClicksToFever).
-    public int GaugePercent => ToPercent(ClickCount, _rule.ClicksToFever);
+    // 충전 중이면 ToPercent(ClickCount, ClicksToFever), 피버 중이면 ToPercent(RemainingTime, Duration).
+    public int GaugePercent => IsActive
+        ? ToPercent(RemainingTime, _rule.Duration)
+        : ToPercent(ClickCount, _rule.ClicksToFever);
 
-    // 클릭 수를 1 늘리고 true를 돌려준다. (30번째 클릭의 처리는 이슈 2)
+    // 피버 중이면 false, 충전 중이면 클릭 수를 1 늘리고 30번째에 피버를 시작한 뒤 true를 돌려준다.
     public bool AddClick()
     {
-        // 클릭 수를 1 늘리고 true를 돌려준다.
+        // 피버 중이면 아무것도 바꾸지 않고 false를 돌려준다.
+        if (IsActive)
+        {
+            return false;
+        }
+
+        // 클릭 수를 1 늘린다.
         ClickCount++;
+
+        // 클릭 수가 필요 수에 닿으면 클릭 수를 비우고 피버를 시작한다.
+        if (ClickCount >= _rule.ClicksToFever)
+        {
+            ClickCount = 0;
+            RemainingTime = _rule.Duration;
+        }
+
+        // 충전 중이었으므로 true를 돌려준다.
         return true;
     }
 
@@ -33,7 +59,15 @@ public class Fever : IReadOnlyFever
     public static int ToPercent(int value, int max)
     {
         // long으로 계산해 곱셈 오버플로를 막고, 정수 나눗셈 결과를 0~100으로 자른다.
-        long percent = (long)value * 100 / max;
-        return (int)Math.Clamp(percent, 0L, 100L);
+        long percent = (long)value * MaxPercent / max;
+        return (int)Math.Clamp(percent, 0L, MaxPercent);
+    }
+
+    // value × 100 / max를 정수로 버리고 0~100으로 자른다.
+    public static int ToPercent(float value, float max)
+    {
+        // 정수로 버린 백분율을 0~100으로 자른다.
+        int percent = (int)(value * MaxPercent / max);
+        return Math.Clamp(percent, 0, MaxPercent);
     }
 }

@@ -7,6 +7,9 @@ public class UI_FeverGauge : MonoBehaviour
 {
     [SerializeField] private Image _fill;
     [SerializeField] private TMP_Text _percentText;
+    [SerializeField] private GameObject _banner;
+    [SerializeField] private Sprite _chargingSprite;
+    [SerializeField] private Sprite _feverSprite;
 
     private void Start()
     {
@@ -31,6 +34,12 @@ public class UI_FeverGauge : MonoBehaviour
 
     private void Refresh(IReadOnlyFever fever)
     {
+        // 피버 중이면 피버용 스프라이트로, 아니면 충전용 스프라이트로 바꾼다
+        _fill.sprite = fever.IsActive ? _feverSprite : _chargingSprite;
+
+        // 피버 중에만 배너를 켠다
+        _banner.SetActive(fever.IsActive);
+
         // 채움 비율과 퍼센트 글자를 맞춘다
         _fill.fillAmount = fever.GaugeRatio;
         _percentText.text = $"{fever.GaugePercent}%";

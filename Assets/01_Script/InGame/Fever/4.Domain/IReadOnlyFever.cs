@@ -9,4 +9,10 @@ public interface IReadOnlyFever
 
     // 게이지 정수 퍼센트(0~100).
     int GaugePercent { get; }
+
+    // 피버 남은 시간(초). 충전 중에는 0.
+    float RemainingTime { get; }
+
+    // 피버 중인가 (RemainingTime > 0).
+    bool IsActive { get; }
 }
