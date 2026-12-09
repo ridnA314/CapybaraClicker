@@ -199,4 +199,61 @@ public class RouletteTests
         // 확인: 0 아래로 내려가지 않는다.
         Assert.That(roulette.GetRemaining(Today), Is.EqualTo(0));
     }
+
+    [Test]
+    public void 날짜와_쓴_횟수가_모두_깨진_저장_값을_Restore하면_repaired이고_오늘_0_내일_3이다()
+    {
+        // 실행: 두 값이 모두 깨진 저장 값으로 복원한다.
+        Roulette roulette = Roulette.Restore(0, true, LastSpinDate.Broken, Today, DailyMax, out bool repaired);
+
+        // 확인: 고쳤다고 알리고, 오늘은 다 쓴 것으로 보며 내일은 다시 채워진다.
+        Assert.That(repaired, Is.True);
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(0));
+        Assert.That(roulette.GetRemaining(Today.AddDays(1)), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 날짜는_없고_쓴_횟수가_2인_저장_값을_Restore하면_오늘_남은_횟수는_3이다()
+    {
+        // 실행: 날짜 키만 없는 저장 값으로 복원한다.
+        Roulette roulette = Roulette.Restore(2, false, LastSpinDate.None, Today, DailyMax, out bool repaired);
+
+        // 확인: 고치지 않았고 한 번도 안 돌린 것으로 보아 최대 횟수다.
+        Assert.That(repaired, Is.False);
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 쓴_횟수가_음수인_저장_값을_Restore하면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 실행과 확인: 깨짐 표시 없이 음수가 들어오면 막는다.
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => Roulette.Restore(-1, false, LastSpinDate.From(Today), Today, DailyMax, out bool _));
+    }
+
+    [Test]
+    public void 어제_23시_59분_59초에_세_번_돌린_룰렛은_오늘_0시_0분_0초에_남은_횟수가_3이다()
+    {
+        // 준비: 어제 23:59:59에 세 번 돌린다.
+        Roulette roulette = CreateSpun(Yesterday.AddHours(23).AddMinutes(59).AddSeconds(59), 3);
+
+        // 실행: 오늘 00:00:00의 남은 횟수를 읽는다.
+        int remaining = roulette.GetRemaining(Today);
+
+        // 확인: 날짜가 바뀌어 다시 채워진다.
+        Assert.That(remaining, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 오늘_0시_0분_1초에_세_번_돌린_룰렛은_같은_날_23시_59분_59초에_남은_횟수가_0이다()
+    {
+        // 준비: 오늘 00:00:01에 세 번 돌린다.
+        Roulette roulette = CreateSpun(Today.AddSeconds(1), 3);
+
+        // 실행: 같은 날 23:59:59의 남은 횟수를 읽는다.
+        int remaining = roulette.GetRemaining(Today.AddDays(1).AddSeconds(-1));
+
+        // 확인: 같은 날이라 채워지지 않는다.
+        Assert.That(remaining, Is.EqualTo(0));
+    }
 }

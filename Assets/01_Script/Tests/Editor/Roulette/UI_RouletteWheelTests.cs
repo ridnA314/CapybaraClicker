@@ -71,4 +71,21 @@ public class UI_RouletteWheelTests
         // 확인: 정확히 1800°를 더 돈다.
         Assert.That(target - current, Is.EqualTo(1800f).Within(Tolerance));
     }
+
+    [TestCase(0, 30f)]
+    [TestCase(4, 270f)]
+    [TestCase(5, 330f)]
+    public void 한_바퀴_안으로_줄인_현재_각도_330에서_목표_각도는_5바퀴_이상_6바퀴_미만_더_돌아_칸_가운데에_멈춘다(int slot, float expectedCenter)
+    {
+        // 준비: Spin이 실제로 넣는 것처럼 0 이상 360 미만으로 줄인 현재 각도를 둔다.
+        float current = 330f;
+
+        // 실행: 목표 각도를 구한다.
+        float target = UI_RouletteWheel.CalculateTargetAngle(current, slot, SlotCount, MinTurns, FirstSlotAngle);
+
+        // 확인: 5바퀴 이상 6바퀴 미만을 더 돌고, 멈춘 자리가 칸 가운데다.
+        Assert.That(target - current, Is.GreaterThanOrEqualTo(5 * 360f));
+        Assert.That(target - current, Is.LessThan(6 * 360f));
+        Assert.That(target % 360f, Is.EqualTo(expectedCenter).Within(Tolerance));
+    }
 }
