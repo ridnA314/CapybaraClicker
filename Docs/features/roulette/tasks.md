@@ -40,7 +40,7 @@ HUD 상단 우측(출석 버튼 왼쪽)의 룰렛 버튼을 누르면 `UI_Roulet
 - **Manager** (`OutGame/Roulette/3.Manager`): `RouletteManager : SingletonBehaviour<RouletteManager>`
   - `[SerializeField] private RouletteTableSO _table`
   - `Awake`: `base.Awake()` 뒤 표로 `RouletteTable`과 `Roulette`을 만든다.
-  - `Today`(`DateTime.Now.Date`를 읽는 유일한 곳), `IReadOnlyRoulette Current`, `DailyMaxCount`, `GetRemaining()`, `CanSpin()`, `GetReward(slot)`, `SpinDuration`, `MinTurns`.
+  - `Today`(`DateTime.Now.Date`를 읽는 유일한 곳), `IReadOnlyRoulette Current`(하루 최대 횟수는 `Current.DailyMax`로 읽는다), `GetRemaining()`, `CanSpin()`, `GetReward(slot)`, `SpinDuration`, `MinTurns`.
   - `TrySpin(out RouletteSpinResult result)`: `Random.Range(0, TotalWeight)`로 `PickSlot` → `Roulette.TrySpin(Today)` → `OnRouletteChanged` → `OnSpun` 순서로 낸다.
   - `event Action<IReadOnlyRoulette> OnRouletteChanged`, `event Action<RouletteSpinResult> OnSpun`.
 - **UseCase** (`OutGame/Roulette/2.UseCase`): `SpinRouletteUseCase`
@@ -48,7 +48,7 @@ HUD 상단 우측(출석 버튼 왼쪽)의 룰렛 버튼을 누르면 `UI_Roulet
   - `Execute()`: `CanExecute` → `TrySpin(out result)` → `CurrencyManager.Instance.Add(result.Reward)`. `bool`만 돌려준다.
 - **UI** (`UI/Roulette`)
   - `UI_RoulettePopup`: `Amount0`~`Amount5`, `RemainingText`, `MessageText`, `SpinButton`, `CloseButton`을 연결한다.
-    - 열 때(`OnEnable`) 칸 수량, `남은 횟수: {남은}/{최대}`, 버튼, 문구(대기 「룰렛을 돌려 보상을 받으세요.」 / 0회 「내일 다시 오세요.」)를 다시 그린다.
+    - 열 때(`Open`) 칸 수량, `남은 횟수: {남은}/{최대}`, 버튼, 문구(대기 「룰렛을 돌려 보상을 받으세요.」 / 0회 「내일 다시 오세요.」)를 다시 그린다.
     - `OnRouletteChanged`로 남은 횟수와 `SpinButton` 활성을, `OnSpun`으로 「젬 {n} 획득!」을 그린다.
     - `CloseButton`은 팝업을 끈다.
   - `UI_RouletteButton`: 누르면 팝업을 켠다. `RedDot`은 남은 횟수 ≥ 1일 때만 켠다. 자동 열기는 없다.

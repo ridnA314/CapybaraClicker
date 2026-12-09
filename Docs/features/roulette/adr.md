@@ -146,7 +146,7 @@
   - `DateTime.Now.Date`를 읽는 곳은 `RouletteManager.Today` 한 곳뿐이고, 엔티티의 판정 메서드는 모두 `DateTime today`를 받는다.
   - `today < LastSpinDate`이면 복원하지 않는다 (저장된 쓴 횟수 그대로).
   - 저장소는 날짜 키가 없으면 "없음", 읽히지 않으면 "깨짐"을 돌려주고, 쓴 횟수가 읽히지 않거나 음수이면 "깨짐" 표시와 함께 돌려준다. 예외는 던지지 않는다.
-  - `Roulette.Restore(usedCount, lastSpinDate, today, dailyMax, out bool repaired)`가 깨짐을 "오늘 날짜, 쓴 횟수 = 최대"로 고친다. `RouletteManager`는 `repaired`이면 **바로 저장한다** (날짜 → 쓴 횟수). 저장하지 않으면 매일 "깨짐 → 오늘 다 씀"이 반복되기 때문이다.
+  - `Roulette.Restore(usedCount, usedCountBroken, lastSpinDate, today, dailyMax, out bool repaired)`가 깨짐을 "오늘 날짜, 쓴 횟수 = 최대"로 고친다. `RouletteManager`는 `repaired`이면 **바로 저장한다** (날짜 → 쓴 횟수). 저장하지 않으면 매일 "깨짐 → 오늘 다 씀"이 반복되기 때문이다.
   - 로그인 이메일이 없으면 출석과 같이 경고를 남기고 `LoginScene`을 연다. 씬이 바뀌기 전 한 프레임 동안 화면이 읽을 수 있게 저장소 없는 새 엔티티를 만든다.
   - 앱 복귀(`OnApplicationPause(false)`) 때 남은 횟수를 다시 계산해 달라졌을 때만 `OnRouletteChanged`를 낸다.
   - **왜**: 기획이 출석과 같은 기준을 요구하고, 이미 테스트된 판단(깨짐 처리, 복귀 갱신)을 같은 모양으로 다시 쓰면 실수가 적다.
