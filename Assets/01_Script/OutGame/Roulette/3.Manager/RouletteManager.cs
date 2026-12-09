@@ -138,8 +138,11 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     // 가중치로 칸을 뽑고 오늘 날짜로 한 번 돌린 것을 기록해 저장한다. 성공하면 OnRouletteChanged → OnSpun 순서로 한 번씩 낸다.
     public bool TrySpin(out RouletteSpinResult result)
     {
-        // 오늘 돌릴 수 없으면 결과 없이 실패한다.
-        if (!_roulette.CanSpin(Today))
+        // 한 번의 돌리기 안에서는 같은 날짜를 쓰도록 오늘 날짜를 한 번만 읽는다.
+        DateTime today = Today;
+
+        // 오늘 날짜로 돌린 것을 기록한다. 엔티티가 거절하면 결과 없이 실패한다.
+        if (!_roulette.TrySpin(today))
         {
             result = default;
             return false;
@@ -149,14 +152,11 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         int roll = UnityEngine.Random.Range(0, _rouletteTable.TotalWeight);
         int slot = _rouletteTable.PickSlot(roll);
 
-        // 오늘 날짜로 돌린 것을 기록한다.
-        _roulette.TrySpin(Today);
-
         // 날짜 → 쓴 횟수 순서로 저장한다.
         Save();
 
         // 돌린 뒤의 남은 횟수를 기억해 복귀 때 헛 이벤트가 나지 않게 한다.
-        _remaining = _roulette.GetRemaining(Today);
+        _remaining = _roulette.GetRemaining(today);
 
         // 뽑힌 칸과 보상으로 결과를 만든다.
         result = new RouletteSpinResult(slot, _rouletteTable.GetReward(slot));

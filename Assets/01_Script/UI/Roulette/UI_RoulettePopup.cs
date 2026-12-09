@@ -48,6 +48,12 @@ public class UI_RoulettePopup : MonoBehaviour
         _closeButton.onClick.AddListener(Close);
     }
 
+    private void OnEnable()
+    {
+        // 회전 중에 꺼져 코루틴이 멈췄더라도 다시 켜질 때 잠긴 채 남지 않게 푼다.
+        _isSpinning = false;
+    }
+
     private void Start()
     {
         // 룰렛 상태 이벤트와 돌림 이벤트를 구독한다.
@@ -68,14 +74,17 @@ public class UI_RoulettePopup : MonoBehaviour
         RouletteManager.Instance.OnSpun -= OnSpun;
     }
 
-    // 팝업을 켜고 현재 값으로 다시 그린다.
+    // 팝업을 켜고 현재 값으로 다시 그린다. 이미 열려 있으면 회전 중 상태와 문구를 건드리지 않게 아무것도 하지 않는다.
     public void Open()
     {
-        // 팝업을 켠다.
-        gameObject.SetActive(true);
+        // 이미 열려 있으면 그대로 둔다.
+        if (gameObject.activeSelf)
+        {
+            return;
+        }
 
-        // 회전 중에 꺼졌다가 다시 켜져도 잠긴 채 남지 않게 푼다.
-        _isSpinning = false;
+        // 팝업을 켠다. 회전 잠금은 OnEnable이 푼다.
+        gameObject.SetActive(true);
 
         // 칸 수량을 기획 값으로 채운다.
         for (int i = 0; i < _amountTexts.Length; i++)

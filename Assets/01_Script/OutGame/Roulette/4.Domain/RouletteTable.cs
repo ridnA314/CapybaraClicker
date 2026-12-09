@@ -89,6 +89,12 @@ public sealed class RouletteTable
             errors.Add($"가중치 합은 0보다 커야 합니다: {totalWeight}");
         }
 
+        // 가중치 합이 int 범위를 넘으면 TotalWeight가 넘쳐 추첨이 깨진다.
+        if (totalWeight > int.MaxValue)
+        {
+            errors.Add($"가중치 합은 {int.MaxValue} 이하여야 합니다: {totalWeight}");
+        }
+
         // 하루 최대 횟수가 0 이하이면 적는다.
         if (dailyMaxCount <= 0)
         {
