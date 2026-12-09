@@ -21,6 +21,7 @@ Capybara.Hit(clickInfo)
 
 - `ClickInfo`는 한 번의 공격 정보를 담는 읽기 전용 구조체다. `Damage`는 수동 공격이면 `UpgradeManager.ClickPower`, 자동 공격이면 `UpgradeManager.AutoPower`다. `HitPosition`은 수동이면 누른 월드 좌표, 자동이면 카피바라 위치다.
 - `ClickInfo.Damage`는 `Hit`에 들어오기 전에는 피버 배율을 곱하기 전 값이다. `Hit` 안에서 배율을 곱한 새 `ClickInfo`를 만들고, 골드와 피드백에는 그 배율이 곱해진 값이 쓰인다. `AddClick`은 맨 마지막에 불러 30번째 클릭이 1배로 처리되게 한다.
+- 피버 시간은 `FeverManager.Update`에서 줄고, `[DefaultExecutionOrder(-100)]`으로 공격(`Clicker`·`AutoClicker`)보다 먼저 돈다.
 - `ClickType`은 `Manul`(수동)과 `Auto`(자동) 두 가지다. 코드의 철자가 `Manul`이므로 그대로 쓴다.
 - 골드를 바꾸는 곳은 `Capybara.Hit` 하나다. 피드백과 이펙트는 게임 데이터를 바꾸지 않는다.
 

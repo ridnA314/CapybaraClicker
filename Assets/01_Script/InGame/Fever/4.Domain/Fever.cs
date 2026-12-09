@@ -61,6 +61,29 @@ public class Fever : IReadOnlyFever
         return true;
     }
 
+    // 지난 시간만큼 피버 남은 시간을 줄인다. 0 이하가 되면 RemainingTime 0, ClickCount 0인 충전 중으로 바꾼다. 넘친 시간은 버린다. 바뀌었으면 true.
+    public bool Tick(float deltaTime)
+    {
+        // 시간이 흐르지 않았거나(0 이하, NaN) 충전 중이면 아무것도 바꾸지 않고 false를 돌려준다.
+        if (!(deltaTime > 0f) || !IsActive)
+        {
+            return false;
+        }
+
+        // 지난 시간만큼 남은 시간을 줄인다.
+        RemainingTime -= deltaTime;
+
+        // 0 이하가 되면 넘친 시간은 버리고 클릭 수 0인 충전 중으로 바꾼다.
+        if (RemainingTime <= 0f)
+        {
+            RemainingTime = 0f;
+            ClickCount = 0;
+        }
+
+        // 남은 시간이 바뀌었으므로 true를 돌려준다.
+        return true;
+    }
+
     // value × 100 / max를 정수 나눗셈으로 계산하고 0~100으로 자른다.
     public static int ToPercent(int value, int max)
     {

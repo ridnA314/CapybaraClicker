@@ -464,4 +464,289 @@ public class FeverTests
         // 확인: 배율이 2 그대로여야 한다.
         Assert.That(fever.DamageMultiplier, Is.EqualTo(2.0).Within(1e-9));
     }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_2f를_하면_true를_돌려준다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(2f)를 한다.
+        bool changed = fever.Tick(2f);
+
+        // 확인: true여야 한다.
+        Assert.That(changed, Is.EqualTo(true));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_2f를_하면_RemainingTime은_6이다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(2f)를 한다.
+        fever.Tick(2f);
+
+        // 확인: 남은 시간이 6이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(6f).Within(1e-9));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_2f를_하면_GaugeRatio는_0_75다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(2f)를 한다.
+        fever.Tick(2f);
+
+        // 확인: 게이지 비율이 0.75여야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.75f).Within(1e-9));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_2f를_하면_GaugePercent는_75다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(2f)를 한다.
+        fever.Tick(2f);
+
+        // 확인: 퍼센트가 75여야 한다.
+        Assert.That(fever.GaugePercent, Is.EqualTo(75));
+    }
+
+    [Test]
+    public void 피버가_끝난_피버에서_AddClick을_30번_하면_다시_피버가_시작된다()
+    {
+        // 준비: 피버를 시작했다가 끝낸 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+        fever.Tick(8f);
+
+        // 실행: 다시 30번 클릭한다.
+        Click(fever, 30);
+
+        // 확인: IsActive가 true여야 한다.
+        Assert.That(fever.IsActive, Is.EqualTo(true));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_7_99f를_하면_IsActive는_true다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(7.99f)를 한다.
+        fever.Tick(7.99f);
+
+        // 확인: 아직 피버 중이어야 한다.
+        Assert.That(fever.IsActive, Is.EqualTo(true));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_8f를_하면_IsActive는_false다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(8f)를 한다.
+        fever.Tick(8f);
+
+        // 확인: 피버가 끝나야 한다.
+        Assert.That(fever.IsActive, Is.EqualTo(false));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_8f를_하면_true를_돌려준다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(8f)를 한다.
+        bool changed = fever.Tick(8f);
+
+        // 확인: true여야 한다.
+        Assert.That(changed, Is.EqualTo(true));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_8f를_하면_ClickCount는_0이다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(8f)를 한다.
+        fever.Tick(8f);
+
+        // 확인: 클릭 수가 0이어야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_8f를_하면_DamageMultiplier는_1이다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(8f)를 한다.
+        fever.Tick(8f);
+
+        // 확인: 배율이 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1.0).Within(1e-9));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_8f를_하면_GaugePercent는_0이다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(8f)를 한다.
+        fever.Tick(8f);
+
+        // 확인: 퍼센트가 0이어야 한다.
+        Assert.That(fever.GaugePercent, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_4f를_두_번_하면_IsActive는_false다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(4f)를 두 번 한다.
+        fever.Tick(4f);
+        fever.Tick(4f);
+
+        // 확인: 피버가 끝나야 한다.
+        Assert.That(fever.IsActive, Is.EqualTo(false));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_100f를_하면_IsActive는_false다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(100f)를 한다.
+        fever.Tick(100f);
+
+        // 확인: 피버가 끝나야 한다.
+        Assert.That(fever.IsActive, Is.EqualTo(false));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_100f_뒤_AddClick을_하면_ClickCount는_1이다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(100f) 뒤 클릭한다.
+        fever.Tick(100f);
+        fever.AddClick();
+
+        // 확인: 클릭 수가 1이어야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_100f_뒤_AddClick을_하면_IsActive는_false다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(100f) 뒤 클릭한다.
+        fever.Tick(100f);
+        fever.AddClick();
+
+        // 확인: 충전 중이어야 한다.
+        Assert.That(fever.IsActive, Is.EqualTo(false));
+    }
+
+    [Test]
+    public void 클릭_10번_한_충전_중_피버에서_Tick_5f를_하면_false를_돌려준다()
+    {
+        // 준비: 클릭 10번 한 충전 중 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 10);
+
+        // 실행: Tick(5f)를 한다.
+        bool changed = fever.Tick(5f);
+
+        // 확인: false여야 한다.
+        Assert.That(changed, Is.EqualTo(false));
+    }
+
+    [Test]
+    public void 클릭_10번_한_충전_중_피버에서_Tick_5f를_해도_ClickCount는_10_그대로다()
+    {
+        // 준비: 클릭 10번 한 충전 중 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 10);
+
+        // 실행: Tick(5f)를 한다.
+        fever.Tick(5f);
+
+        // 확인: 클릭 수가 10이어야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_0f를_하면_false를_돌려준다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(0f)를 한다.
+        bool changed = fever.Tick(0f);
+
+        // 확인: false여야 한다.
+        Assert.That(changed, Is.EqualTo(false));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_마이너스_1f를_하면_false를_돌려준다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(-1f)를 한다.
+        bool changed = fever.Tick(-1f);
+
+        // 확인: false여야 한다.
+        Assert.That(changed, Is.EqualTo(false));
+    }
+
+    [Test]
+    public void 피버를_시작한_피버에서_Tick_0f와_Tick_마이너스_1f를_해도_RemainingTime은_8_그대로다()
+    {
+        // 준비: 피버를 시작한 피버를 만든다.
+        Fever fever = CreateFever();
+        Click(fever, 30);
+
+        // 실행: Tick(0f)와 Tick(-1f)를 한다.
+        fever.Tick(0f);
+        fever.Tick(-1f);
+
+        // 확인: 남은 시간이 8이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(8f).Within(1e-9));
+    }
 }
