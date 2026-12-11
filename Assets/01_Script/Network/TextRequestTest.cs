@@ -30,6 +30,11 @@ public class TextRequestTest : MonoBehaviour
             yield break;
         }
 
+        //response code about HTTP request
+        //400~ : my fault 
+        //500~ : your fault
+        Debug.Log(request.responseCode);
+
         //check data taken from response
         Debug.Log(request.downloadHandler.text);
     }
