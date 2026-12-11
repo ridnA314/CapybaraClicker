@@ -211,7 +211,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &897660782
+--- !u!1 &955814967
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -219,35 +219,35 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 897660784}
-  - component: {fileID: 897660783}
+  - component: {fileID: 955814969}
+  - component: {fileID: 955814968}
   m_Layer: 0
-  m_Name: TaskTest
+  m_Name: TaskTest2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &897660783
+--- !u!114 &955814968
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 897660782}
+  m_GameObject: {fileID: 955814967}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 079453c9fa989674984bb422a401b4e3, type: 3}
+  m_Script: {fileID: 11500000, guid: 3cf302988c554f51af127ddd27975c08, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TaskTest
+  m_EditorClassIdentifier: Assembly-CSharp::TaskTest2
   Cube: {fileID: 1523300726}
---- !u!4 &897660784
+--- !u!4 &955814969
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 897660782}
+  m_GameObject: {fileID: 955814967}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -353,4 +353,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 601216557}
   - {fileID: 1523300726}
-  - {fileID: 897660784}
+  - {fileID: 955814969}
