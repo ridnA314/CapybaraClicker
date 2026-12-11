@@ -1,16 +1,18 @@
 using System;
 using System.Collections;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
 using Newtonsoft.Json.Linq;
+using UnityEngine.UI;
 
 public enum OperationType
 {
-    add,
-    sub,
-    mul,
-    div,
+    Add,
+    Sub,
+    Mul,
+    Div,
 }
 
 public class UI_Calculator : MonoBehaviour
@@ -20,34 +22,62 @@ public class UI_Calculator : MonoBehaviour
     [SerializeField] private TMP_InputField _number2Text;
     [SerializeField] private TextMeshProUGUI _resultText;
 
+    [SerializeField] private Button _addButton;
+    [SerializeField] private Button _subButton;
+    [SerializeField] private Button _mulButton;
+    [SerializeField] private Button _divButton;
+
     private int _number1;
     private int _number2;
 
-    public void Calculate(int operationType)
+    private void Start()
     {
-        if (!TryGetInputValues()) return;
-        if (Enum.TryParse(operationType.ToString(), out OperationType type))
+        if (_addButton != null)
         {
-            string finalUrl = $"{_url}/{type.ToString()}?number1={_number1}&number2={_number2}";
-            Debug.Log(finalUrl);
-            StartCoroutine(Calculate_Coroutine(finalUrl));
+            _addButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Add));
+        }
+
+        if (_subButton != null)
+        {
+            _subButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Sub));
+        }
+
+        if (_mulButton != null)
+        {
+            _mulButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Mul));
+        }
+
+        if (_divButton != null)
+        {
+            _divButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Div));
         }
     }
 
-    private IEnumerator Calculate_Coroutine(string url)
+    public async void OnOperationButtonClick(OperationType operationType)
+    {
+        if (!TryGetInputValues()) return;
+
+        string finalUrl = $"{_url}/{operationType.ToString().ToLower()}?number1={_number1}&number2={_number2}";
+        string result = await GetCalculate(finalUrl);
+        _resultText.text = result;
+    }
+
+    private async Task<string> GetCalculate(string url)
     {
         UnityWebRequest request = UnityWebRequest.Get(url);
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
 
         if (request.result != UnityWebRequest.Result.Success)
         {
             Debug.LogError($"Cannot take text data : {request.result}, Error : {request.error}");
-            yield break;
+            return null;
         }
 
         string result = request.downloadHandler.text;
         JObject resultObject = JObject.Parse(result);
-        _resultText.text = "<color=#0F00F0>" + resultObject["result"]?.ToString() + "</color>";
+        result = "<color=#0F00F0>" + resultObject["result"]?.ToString() + "</color>";
+
+        return result;
     }
 
     private bool TryGetInputValues()

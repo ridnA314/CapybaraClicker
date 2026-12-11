@@ -867,6 +867,10 @@ MonoBehaviour:
   _number1Text: {fileID: 1827322228}
   _number2Text: {fileID: 341839089}
   _resultText: {fileID: 1388052540}
+  _addButton: {fileID: 796438422}
+  _subButton: {fileID: 2015717795}
+  _mulButton: {fileID: 1165963959}
+  _divButton: {fileID: 1505462005}
 --- !u!1 &533034008
 GameObject:
   m_ObjectHideFlags: 0
@@ -1117,7 +1121,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 474866505}
         m_TargetAssemblyTypeName: UI_Calculator, Assembly-CSharp
-        m_MethodName: Calculate
+        m_MethodName: OnOperationButtonClick
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1530,7 +1534,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 474866505}
         m_TargetAssemblyTypeName: UI_Calculator, Assembly-CSharp
-        m_MethodName: Calculate
+        m_MethodName: OnOperationButtonClick
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1846,7 +1850,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 474866505}
         m_TargetAssemblyTypeName: UI_Calculator, Assembly-CSharp
-        m_MethodName: Calculate
+        m_MethodName: OnOperationButtonClick
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2743,7 +2747,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 474866505}
         m_TargetAssemblyTypeName: UI_Calculator, Assembly-CSharp
-        m_MethodName: Calculate
+        m_MethodName: OnOperationButtonClick
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
