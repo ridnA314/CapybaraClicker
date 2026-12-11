@@ -1,5 +1,3 @@
-using System;
-using System.Collections;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
@@ -58,6 +56,7 @@ public class UI_Calculator : MonoBehaviour
         if (!TryGetInputValues()) return;
 
         string finalUrl = $"{_url}/{operationType.ToString().ToLower()}?number1={_number1}&number2={_number2}";
+        Debug.Log(finalUrl);
         string result = await GetCalculate(finalUrl);
         _resultText.text = result;
     }
