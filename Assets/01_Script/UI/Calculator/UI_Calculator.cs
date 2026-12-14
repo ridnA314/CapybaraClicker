@@ -1,20 +1,26 @@
+using System;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
-using Newtonsoft.Json.Linq;
 using UnityEngine.UI;
 
-public enum OperationType
+//json that returned by Calculate/add <-> serialized class object
+public class CalculateResult
 {
-    Add,
-    Sub,
-    Mul,
-    Div,
+    public float result;
 }
 
 public class UI_Calculator : MonoBehaviour
 {
+    public enum OperationType
+    {
+        Add,
+        Sub,
+        Mul,
+        Div,
+    }
+
     [SerializeField] private string _url = "127.0.0.1:8000/calculate";
     [SerializeField] private TMP_InputField _number1Text;
     [SerializeField] private TMP_InputField _number2Text;
@@ -53,12 +59,21 @@ public class UI_Calculator : MonoBehaviour
 
     public async void OnOperationButtonClick(OperationType operationType)
     {
-        if (!TryGetInputValues()) return;
+        try
+        {
+            if (!TryGetInputValues()) return;
 
-        string finalUrl = $"{_url}/{operationType.ToString().ToLower()}?number1={_number1}&number2={_number2}";
-        Debug.Log(finalUrl);
-        string result = await GetCalculate(finalUrl);
-        _resultText.text = result;
+            string finalUrl = $"{_url}/{operationType.ToString().ToLower()}?number1={_number1}&number2={_number2}";
+            Debug.Log(finalUrl);
+            string result = await GetCalculate(finalUrl);
+            _resultText.text = result;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"{e.Message}");
+            // ReSharper disable once AsyncVoidThrowException
+            throw;
+        }
     }
 
     private async Task<string> GetCalculate(string url)
@@ -72,9 +87,8 @@ public class UI_Calculator : MonoBehaviour
             return null;
         }
 
-        string result = request.downloadHandler.text;
-        JObject resultObject = JObject.Parse(result);
-        result = "<color=#0F00F0>" + resultObject["result"]?.ToString() + "</color>";
+        CalculateResult resultObject = JsonUtility.FromJson<CalculateResult>(request.downloadHandler.text);
+        string result = "<color=#0F00F0>" + resultObject.result + "</color>";
 
         return result;
     }
