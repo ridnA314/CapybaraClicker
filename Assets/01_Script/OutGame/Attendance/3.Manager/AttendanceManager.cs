@@ -1,17 +1,29 @@
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 표와 출석 엔티티를 들고, 오늘 날짜로 수령을 기록하고 저장하는 싱글톤 클래스.
+// 출석 보상 표(서버 우선, 실패하면 로컬 SO)와 출석 엔티티를 들고, 오늘 날짜로 수령을 기록하고 저장하는 싱글톤 클래스.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     // 로그인하지 않았을 때 여는 씬 이름.
     private const string LoginSceneName = "LoginScene";
 
+    // 서버에서 받지 못했을 때 쓰는 로컬 보상 표.
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
-    // 검사를 통과한 보상 표.
+    // 서버에서 보상 표를 받는 주소.
+    [SerializeField] private string _rewardTableUrl = "http://localhost:8000/tables/attendance_reward";
+
+    // 서버 응답을 기다리는 최대 초.
+    [SerializeField] private int _rewardTableTimeoutSeconds = 5;
+
+    // 검사를 통과한 보상 표. 로컬 표로 시작하고, 서버 표를 받으면 그것으로 바꾼다.
     private AttendanceRewardTable _rewards;
+
+    // 서버에서 보상 표를 받아 오는 저장소. 만든 뒤에는 약속 타입으로만 든다.
+    private IAttendanceRewardTableRepository _rewardTableRepository;
 
     // 지금 출석 상태. 상태를 바꾸는 곳은 이 Manager뿐이다.
     private Attendance _attendance;
@@ -31,9 +43,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 지금 출석 상태를 읽기 전용으로 내어 준다.
     public IReadOnlyAttendance Current => _attendance;
 
-    // 표를 검사해 보상 표를 만들고, 로그인한 이메일로 저장소를 만들어 저장된 상태로 출석을 복원한다.
+    // 로컬 표를 검사해 보상 표를 먼저 만들고, 로그인한 이메일로 저장소를 만들어 저장된 상태로 출석을 복원한 뒤, 서버 표를 받아 오면 그것으로 바꾼다.
     // 로그인하지 않았으면 경고를 남기고 LoginScene을 열며, 씬이 바뀌기 전 한 프레임 동안 읽을 수 있게 저장소 없이 한 번도 받지 않은 출석을 만든다.
-    protected override void Awake()
+    protected override async void Awake()
     {
         // 싱글톤 등록을 먼저 마친다.
         base.Awake();
@@ -44,7 +56,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             throw new InvalidOperationException("AttendanceRewardTableSO가 연결되지 않았습니다.");
         }
 
-        // 표를 검사해 보상 표를 만든다. 잘못된 표면 생성자가 무엇이 잘못됐는지 적어 예외를 던진다.
+        // 로컬 표를 검사해 보상 표를 먼저 만든다. 서버 응답을 기다리는 동안과 서버 실패 때 이 표를 쓴다. 잘못된 표면 생성자가 무엇이 잘못됐는지 적어 예외를 던진다.
         _rewards = new AttendanceRewardTable(_rewardTable.Rewards);
 
         // 로그인한 계정의 이메일을 읽는다.
@@ -76,6 +88,45 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 앱 복귀 때 비교할 지난번 판정을 계산해 둔다.
         _canClaim = _attendance.CanClaim(Today);
+
+        // 서버 보상 표 저장소를 만들고, 서버 표를 받아 오면 로컬 표 대신 쓴다.
+        _rewardTableRepository = new ServerAttendanceRewardTableRepository(_rewardTableUrl, _rewardTableTimeoutSeconds);
+        await LoadServerRewardsAsync();
+    }
+
+    // 서버에서 보상 표를 받아 검사를 통과하면 보상 표를 바꾸고 OnAttendanceChanged를 한 번 낸다. 받지 못했거나 잘못됐으면 로컬 표를 그대로 둔다.
+    private async Task LoadServerRewardsAsync()
+    {
+        // 서버에서 보상 목록을 받는다. 받지 못했으면 null이다.
+        IReadOnlyList<AttendanceRewardSpec> serverRewards = await _rewardTableRepository.LoadRewardsAsync();
+
+        // 기다리는 동안 이 오브젝트가 파괴됐으면 아무것도 하지 않는다.
+        if (this == null)
+        {
+            return;
+        }
+
+        // 받지 못했으면 로컬 표를 그대로 쓴다.
+        if (serverRewards == null)
+        {
+            Debug.LogWarning("서버 출석 보상 표를 받지 못해 로컬 표를 사용합니다.");
+            return;
+        }
+
+        // 서버 표가 잘못됐으면 무엇이 잘못됐는지 남기고 로컬 표를 그대로 쓴다.
+        IReadOnlyList<string> errors = AttendanceRewardTable.Validate(serverRewards);
+        if (errors.Count > 0)
+        {
+            Debug.LogWarning($"서버 출석 보상 표가 잘못되어 로컬 표를 사용합니다.\n{string.Join("\n", errors)}");
+            return;
+        }
+
+        // 서버 표로 바꾸고, 다시 그리도록 구독자에게 한 번 알린다.
+        _rewards = new AttendanceRewardTable(serverRewards);
+        if (_attendance != null)
+        {
+            OnAttendanceChanged?.Invoke(_attendance);
+        }
     }
 
     // 앱이 백그라운드에서 돌아오면 오늘 받을 수 있는지 다시 계산하고, 이전과 달라졌을 때만 OnAttendanceChanged를 한 번 낸다.
