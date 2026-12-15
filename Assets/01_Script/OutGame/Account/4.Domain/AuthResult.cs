@@ -1,9 +1,11 @@
 using System;
+using Cysharp.Threading.Tasks;
 
 // 가입이나 로그인이 성공했는지와, 실패했다면 그 이유를 담는 값 객체.
 public sealed class AuthResult
 {
-    private static readonly AuthResult SuccessResult = new AuthResult(true, null);
+    private static readonly UniTask<AuthResult> SuccessResult =
+        UniTask.FromResult(new AuthResult(true, null));
 
     public bool IsSuccess { get; }
 
@@ -17,13 +19,13 @@ public sealed class AuthResult
         FailReason = failReason;
     }
 
-    public static AuthResult Success()
+    public static UniTask<AuthResult> Success()
     {
         // 성공 결과는 늘 같으므로 하나를 나눠 쓴다.
         return SuccessResult;
     }
 
-    public static AuthResult Fail(AuthFailReason reason)
+    public static UniTask<AuthResult> Fail(AuthFailReason reason)
     {
         // 정의되지 않은 이유로는 실패를 만들 수 없다.
         if (!Enum.IsDefined(typeof(AuthFailReason), reason))
@@ -32,7 +34,7 @@ public sealed class AuthResult
         }
 
         // 이유를 담은 실패 결과를 만든다.
-        return new AuthResult(false, reason);
+        return UniTask.FromResult(new AuthResult(false, reason));
     }
 
     public override string ToString()

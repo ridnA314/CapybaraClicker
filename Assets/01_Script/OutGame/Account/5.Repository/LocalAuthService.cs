@@ -1,6 +1,7 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 // 가입한 계정을 PlayerPrefs에 저장하고, 그 정보로 로그인·로그아웃하는 로컬 인증 서비스.
@@ -9,7 +10,7 @@ public class LocalAuthService : IAuthService
     private const string AccountKeyPrefix = "Account_";
     private const string LoggedInEmailKey = "Account_LoggedInEmail";
 
-    public AuthResult LogIn(Account account)
+    public UniTask<AuthResult> LogIn(Account account)
     {
         // 계정이 비어 있으면 처리할 수 없다.
         if (account == null)
@@ -36,7 +37,7 @@ public class LocalAuthService : IAuthService
         return AuthResult.Success();
     }
 
-    public AuthResult Register(Account account)
+    public UniTask<AuthResult> Register(Account account)
     {
         // 계정이 비어 있으면 처리할 수 없다.
         if (account == null)
