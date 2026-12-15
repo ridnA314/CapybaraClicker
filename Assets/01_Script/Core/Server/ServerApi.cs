@@ -17,8 +17,27 @@ public class ServerApi
         // 1. Make Final Url by combining address and path
         string finalUrl = BaseUrl + path;
 
-        // 2. Make Get request
+        // 2. Make GET request
         using (UnityWebRequest request = UnityWebRequest.Get(finalUrl))
+        {
+            // 3. Send request made above (must wait because async function)
+            await request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                Debug.LogError($"failed server request : {path}, {request.error}");
+            }
+
+            return new ServerResponse(request.responseCode, request.downloadHandler.text);
+        }
+    }
+
+    public async static UniTask<ServerResponse> PostAsync(string path, string json)
+    {
+        // 1. Make Final Url by combining address and path
+        string finalUrl = BaseUrl + path;
+
+        // 2. Make POST request
+        using (UnityWebRequest request = UnityWebRequest.Post(finalUrl, json, "application/json"))
         {
             // 3. Send request made above (must wait because async function)
             await request.SendWebRequest();
