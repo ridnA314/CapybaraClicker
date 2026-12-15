@@ -9,7 +9,7 @@ public class ServerApi
     // Address of Server
     private const string BaseUrl = "http://localhost:8000";//"http://127.0.0.1:8000"
 
-    public async static Task<ServerResponse> Get(string path)
+    public async static Task<ServerResponse> GetAsync(string path)
     {
         // 1. Make Final Url by combining address and path
         string finalUrl = BaseUrl + path;
