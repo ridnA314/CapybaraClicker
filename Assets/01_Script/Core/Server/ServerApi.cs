@@ -1,6 +1,6 @@
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
+using Cysharp.Threading.Tasks;
 
 // Static Class that Send request at Game API
 // And return ServerResponse
@@ -9,7 +9,10 @@ public class ServerApi
     // Address of Server
     private const string BaseUrl = "http://localhost:8000";//"http://127.0.0.1:8000"
 
-    public async static Task<ServerResponse> GetAsync(string path)
+    // UniTask is that library that task tuned at unity
+    // - use struct instead of class -> do not allocate memory heap
+    // - exist several async function for unity event cycle
+    public async static UniTask<ServerResponse> GetAsync(string path)
     {
         // 1. Make Final Url by combining address and path
         string finalUrl = BaseUrl + path;
@@ -19,7 +22,6 @@ public class ServerApi
         {
             // 3. Send request made above (must wait because async function)
             await request.SendWebRequest();
-
             if (request.result != UnityWebRequest.Result.Success)
             {
                 Debug.LogError($"failed server request : {path}, {request.error}");
