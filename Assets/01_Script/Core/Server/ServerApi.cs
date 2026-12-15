@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Networking;
 using Cysharp.Threading.Tasks;
@@ -21,10 +22,13 @@ public class ServerApi
         using (UnityWebRequest request = UnityWebRequest.Get(finalUrl))
         {
             // 3. Send request made above (must wait because async function)
-            await request.SendWebRequest();
-            if (request.result != UnityWebRequest.Result.Success)
+            try
             {
-                Debug.LogError($"failed server request : {path}, {request.error}");
+                await request.SendWebRequest();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"failed server request : {path}, {e.Message}");
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
@@ -40,10 +44,13 @@ public class ServerApi
         using (UnityWebRequest request = UnityWebRequest.Post(finalUrl, json, "application/json"))
         {
             // 3. Send request made above (must wait because async function)
-            await request.SendWebRequest();
-            if (request.result != UnityWebRequest.Result.Success)
+            try
             {
-                Debug.LogError($"failed server request : {path}, {request.error}");
+                await request.SendWebRequest();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"failed server request : {path}, {e.Message}");
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
