@@ -22,6 +22,7 @@ public class PlayerPrefsUpgradeRepository : IUpgradeRepository
 
     public int LoadLevel(UpgradeType type)
     {
+        Debug.Log($"LoadLevel({type})");
         // 업그레이드 종류의 키를 만든다.
         string key = GetKey(type);
 

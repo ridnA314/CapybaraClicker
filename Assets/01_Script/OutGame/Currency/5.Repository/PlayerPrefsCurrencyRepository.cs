@@ -23,6 +23,7 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 
     public Currency Load(CurrencyType type)
     {
+        Debug.Log($"LoadCurrency({type})");
         // 재화 종류의 키를 만든다.
         string key = GetKey(type);
 
