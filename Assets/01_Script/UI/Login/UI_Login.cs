@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,11 +24,16 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
 
+    [SerializeField] private UI_AnnouncementPopup _announcementPopup;
+    [SerializeField] private float _retryWaitTime = 1f;
+    [SerializeField] private int _retryCount = 3;
+
     private readonly EmailSpecification _emailSpec = new EmailSpecification();
     private readonly PasswordSpecification _passwordSpec = new PasswordSpecification();
 
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
-    private bool _isLoading;
+    private bool _isSceneLoading;
+    private bool _isDataLoading;
 
     private void Start()
     {
@@ -77,7 +84,7 @@ public class UI_Login : MonoBehaviour
     private async void OnLoginButtonClicked()
     {
         // 이미 게임 씬을 불러오는 중이면 다시 하지 않는다.
-        if (_isLoading)
+        if (_isSceneLoading || _isDataLoading)
         {
             return;
         }
@@ -97,14 +104,52 @@ public class UI_Login : MonoBehaviour
         _messageText.text = message;
         Debug.Log(message);
 
+        // ToDo. if failed to load data because of several problems
+        // 1. try again three times
+        // 2. again failed after 1, announce failed popup -> derive to restart
+        _isDataLoading = true;
+        int retry;
+        for (retry = 0; retry < _retryCount; retry++)
+        {
+            if (await TryLoad())
+            {
+                retry = 0;
+                break;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(_retryWaitTime));
+        }
+
+        _isDataLoading = false;
+        if (retry > 0)
+        {
+            Debug.Log("Open Announcement Popup");
+            _announcementPopup.Open();
+            return;
+        }
+
         // 로딩 화면을 보이며 게임 씬을 불러온다.
         StartCoroutine(LoadGameScene());
+    }
+
+    private static async Task<bool> TryLoad()
+    {
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("failed to load : " + e.Message);
+            return false;
+        }
     }
 
     private IEnumerator LoadGameScene()
     {
         // 불러오는 중임을 표시해 두 번 불러오지 않게 한다.
-        _isLoading = true;
+        _isSceneLoading = true;
 
         // 로그인 패널을 끄고 로딩 패널을 켠다.
         _loginPanel.SetActive(false);
