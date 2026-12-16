@@ -49,8 +49,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
-        // 그 이메일로 저장소를 만든다.
-        _repository = new PlayerPrefsUpgradeRepository(email);
+        // Use Integrated Repository
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 표의 줄마다 저장된 레벨로 업그레이드를 만든다.
         _upgrades = CreateUpgrades(_specTable, _repository);
