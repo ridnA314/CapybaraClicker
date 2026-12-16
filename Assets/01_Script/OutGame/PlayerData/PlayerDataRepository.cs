@@ -1,13 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     // player data with caching
     private PlayerData _data = new PlayerData();
+
+    private CancellationTokenSource _saveToken;
+    private const float SaveIntervalSeconds = 4f;
+    private bool _isSaving;
 
     // Save and Load at Server
     public async UniTask LoadAsync()
@@ -38,6 +45,8 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         {
             Debug.Log("Failed Saving at Server!");
         }
+
+        _isSaving = false;
     }
 
     // Save and Load for Currency
@@ -49,10 +58,28 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public void Save(Currency currency)
     {
-        Debug.Log("Saving");
+        if (_isSaving) return;
+
         _data.Currencies[currency.Type] = currency.Amount;
 
-        SaveAsync().Forget();
+        //업데이트된 재화가 Gem같은 HardCurrency라면 예약하지 않고 바로 서버에 저장
+        if (currency.Type == CurrencyType.Gem)
+        {
+            SaveAsync().Forget();
+            return;
+        }
+
+        if (!_saveToken.IsUnityNull())
+        {
+            /*원래 기존 작업 취소했으나 골드가 계속 변해서 방식 변셩
+            _saveToken.Cancel();
+            _saveToken.Dispose();
+            */
+            return;
+        }
+
+        _saveToken = new CancellationTokenSource();
+        ReserveSaveAsync(_saveToken.Token).Forget();
     }
 
     // Save and Load for Upgrade Level 
@@ -63,9 +90,29 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public void SaveLevel(UpgradeType type, int level)
     {
-        Debug.Log("Saving");
+        if (_isSaving) return;
+
         _data.Upgrades[type] = level;
 
-        SaveAsync().Forget();
+        if (!_saveToken.IsUnityNull())
+        {
+            _saveToken.Cancel();
+            _saveToken.Dispose();
+        }
+
+        _saveToken = new CancellationTokenSource();
+        ReserveSaveAsync(_saveToken.Token).Forget();
+    }
+
+    private async UniTask ReserveSaveAsync(CancellationToken token = default)
+    {
+        while (!token.IsCancellationRequested)
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(SaveIntervalSeconds), ignoreTimeScale: true,
+                cancellationToken: token);
+
+            _isSaving = true;
+            await SaveAsync();
+        }
     }
 }
