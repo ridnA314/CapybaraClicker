@@ -33,7 +33,6 @@ public class UI_Login : MonoBehaviour
 
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
     private bool _isSceneLoading;
-    private bool _isDataLoading;
 
     private void Start()
     {
@@ -81,13 +80,21 @@ public class UI_Login : MonoBehaviour
         _loginButton.interactable = isEmailValid && isPasswordValid;
     }
 
+    private void SetActiveLoginButton(bool isActive)
+    {
+        _loginButton.interactable = isActive;
+    }
+
     private async void OnLoginButtonClicked()
     {
-        // 이미 게임 씬을 불러오는 중이면 다시 하지 않는다.
-        if (_isSceneLoading || _isDataLoading)
+        //scene 로딩 중 중복 동작 방지
+        if (_isSceneLoading)
         {
             return;
         }
+
+        // 로그인 중 버튼 비활성화
+        SetActiveLoginButton(false);
 
         // 두 칸의 글자로 가입하거나 로그인한다.
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
@@ -107,7 +114,6 @@ public class UI_Login : MonoBehaviour
         // ToDo. if failed to load data because of several problems
         // 1. try again three times
         // 2. again failed after 1, announce failed popup -> derive to restart
-        _isDataLoading = true;
         int retry;
         for (retry = 0; retry < _retryCount; retry++)
         {
@@ -120,7 +126,6 @@ public class UI_Login : MonoBehaviour
             await Task.Delay(TimeSpan.FromSeconds(_retryWaitTime));
         }
 
-        _isDataLoading = false;
         if (retry > 0)
         {
             Debug.Log("Open Announcement Popup");
@@ -148,6 +153,8 @@ public class UI_Login : MonoBehaviour
 
     private IEnumerator LoadGameScene()
     {
+        SetActiveLoginButton(true);
+
         // 불러오는 중임을 표시해 두 번 불러오지 않게 한다.
         _isSceneLoading = true;
 
