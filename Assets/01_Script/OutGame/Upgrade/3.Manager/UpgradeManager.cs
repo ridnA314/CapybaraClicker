@@ -35,11 +35,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 싱글톤 등록을 먼저 마친다.
         base.Awake();
 
-        // 로그인한 계정의 이메일을 읽는다.
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        bool checkAccount = AccountManager.Instance != null && AccountManager.Instance.IsLoggedIn;
 
         // 로그인하지 않고 바로 플레이했으면 경고를 남기고 로그인 씬을 연다.
-        if (string.IsNullOrEmpty(email))
+        if (!checkAccount)
         {
             Debug.LogWarning($"로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
             SceneManager.LoadScene(LoginSceneName);

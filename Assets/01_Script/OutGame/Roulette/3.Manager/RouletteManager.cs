@@ -56,11 +56,10 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         // 표를 검사해 룰렛 표를 만든다. 잘못된 값이면 생성자가 무엇이 잘못됐는지 모두 적어 예외를 던진다.
         _rouletteTable = new RouletteTable(_table.Slots, _table.DailyMaxCount, _table.SpinDuration, _table.MinTurns);
 
-        // 로그인한 계정의 이메일을 읽는다.
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        bool checkAccount = AccountManager.Instance != null && AccountManager.Instance.IsLoggedIn;
 
         // 로그인하지 않고 바로 플레이했으면 경고를 남기고 로그인 씬을 연다.
-        if (string.IsNullOrEmpty(email))
+        if (!checkAccount)
         {
             Debug.LogWarning($"로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
             SceneManager.LoadScene(LoginSceneName);
@@ -72,7 +71,7 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         }
 
         // 그 이메일로 저장소를 만든다.
-        _repository = new PlayerPrefsRouletteRepository(email);
+        _repository = new PlayerPrefsRouletteRepository(AccountManager.Instance.Email);
 
         // 저장된 쓴 횟수와 마지막 날짜로 룰렛을 복원한다. 깨졌으면 "오늘, 다 씀"으로 고친다.
         int usedCount = _repository.LoadUsedCount(out bool usedCountBroken);
