@@ -7,19 +7,25 @@ using Newtonsoft.Json;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
+public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     // player data with caching
     private PlayerData _data = new PlayerData();
+    private readonly string _accessToken;
 
     private CancellationTokenSource _saveToken;
     private const float SaveIntervalSeconds = 4f;
     private bool _isSaving;
 
+    public ServerPlayerDataRepository(string accessToken)
+    {
+        _accessToken = accessToken;
+    }
+
     // Save and Load at Server
     public async UniTask LoadAsync()
     {
-        ServerResponse response = await ServerApi.GetAsync("/player");
+        ServerResponse response = await ServerApi.GetAsync("/player", _accessToken);
 
         if (response.IsSuccess)
         {
@@ -36,7 +42,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     public async UniTask SaveAsync()
     {
         string json = JsonConvert.SerializeObject(_data);
-        ServerResponse response = await ServerApi.PostAsync("/player", json);
+        ServerResponse response = await ServerApi.PostAsync("/player", json, _accessToken);
         if (response.IsSuccess)
         {
             Debug.Log("Success Saving at Server!");

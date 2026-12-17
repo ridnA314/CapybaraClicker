@@ -2,9 +2,11 @@ using Cysharp.Threading.Tasks;
 
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 {
-    private PlayerDataRepository _repository;
-    public ICurrencyRepository CurrencyRepository => _repository ??= new PlayerDataRepository();
-    public IUpgradeRepository UpgradeRepository => _repository ??= new PlayerDataRepository();
+    private ServerPlayerDataRepository _repository;
+    public ICurrencyRepository CurrencyRepository => _repository ??=
+        new ServerPlayerDataRepository(AccountManager.Instance.AccessToken);
+    public IUpgradeRepository UpgradeRepository => _repository ??=
+        new ServerPlayerDataRepository(AccountManager.Instance.AccessToken);
 
     protected override void Awake()
     {
@@ -14,7 +16,9 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 
     public async UniTask LoadAsync()
     {
-        _repository = new PlayerDataRepository();
+        string token = AccountManager.Instance.AccessToken;
+        ServerPlayerDataRepository repository = new ServerPlayerDataRepository(token);
         await _repository.LoadAsync();
+        _repository = repository;
     }
 }
