@@ -15,12 +15,20 @@ public class ServerAuthService : IAuthService
         }
 
         // 이 이메일로 Server에 로그인 시도
-        if (!await TryLogin(account))
+        ServerResponse response = await LogintoServer(account);
+        if (!response.IsSuccess)
         {
+            Debug.Log($"failed! error code : {response.StatusCode}, message : {response.Body}");
             return await AuthResult.Fail(AuthFailReason.AccountNotFound);
         }
 
-        return await AuthResult.Success();
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
+        if (login == null || string.IsNullOrEmpty(login.email) || string.IsNullOrEmpty(login.access_token))
+        {
+            return await AuthResult.Fail(AuthFailReason.FailedCertification);
+        }
+
+        return await AuthResult.Success(login.email, login.access_token);
     }
 
     public async UniTask<AuthResult> Register(Account account)
@@ -45,20 +53,12 @@ public class ServerAuthService : IAuthService
         return;
     }
 
-    private async UniTask<bool> TryLogin(Account account)
+    private async UniTask<ServerResponse> LogintoServer(Account account)
     {
         AccountRequest requestData = new AccountRequest(account.Email, account.Password);
         string data = JsonUtility.ToJson(requestData);
         ServerResponse response = await ServerApi.PostAsync("/auth/login", data);
-
-        if (response.IsSuccess)
-        {
-            Debug.Log(response.Body);
-            return true;
-        }
-
-        Debug.Log($"failed! error code : {response.StatusCode}, message : {response.Body}");
-        return false;
+        return response;
     }
 
     private async UniTask<bool> TryRegister(Account account)

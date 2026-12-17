@@ -13,7 +13,7 @@ public class ServerApi
     // UniTask is that library that task tuned at unity
     // - use struct instead of class -> do not allocate memory heap
     // - exist several async function for unity event cycle
-    public async static UniTask<ServerResponse> GetAsync(string path)
+    public async static UniTask<ServerResponse> GetAsync(string path, string accessToken = null)
     {
         // 1. Make Final Url by combining address and path
         string finalUrl = BaseUrl + path;
@@ -21,6 +21,11 @@ public class ServerApi
         // 2. Make GET request
         using (UnityWebRequest request = UnityWebRequest.Get(finalUrl))
         {
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + accessToken);
+            }
+
             // 3. Send request made above (must wait because async function)
             try
             {
@@ -35,7 +40,7 @@ public class ServerApi
         }
     }
 
-    public async static UniTask<ServerResponse> PostAsync(string path, string json)
+    public async static UniTask<ServerResponse> PostAsync(string path, string json, string accessToken = null)
     {
         // 1. Make Final Url by combining address and path
         string finalUrl = BaseUrl + path;
@@ -43,6 +48,11 @@ public class ServerApi
         // 2. Make POST request
         using (UnityWebRequest request = UnityWebRequest.Post(finalUrl, json, "application/json"))
         {
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + accessToken);
+            }
+
             // 3. Send request made above (must wait because async function)
             try
             {
