@@ -18,7 +18,7 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     {
         string token = AccountManager.Instance.AccessToken;
         ServerPlayerDataRepository repository = new ServerPlayerDataRepository(token);
-        await _repository.LoadAsync();
         _repository = repository;
+        await _repository.LoadAsync();
     }
 }
