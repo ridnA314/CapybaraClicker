@@ -33,7 +33,6 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         // 성공하면 그 계정의 이메일과 토큰을 들고 있는다.
         if (result.IsSuccess)
         {
-            Debug.Log($"email : {account.Email}, token : {result.AccessToken}");
             Email = account.Email;
             AccessToken = result.AccessToken;
         }
